@@ -55,46 +55,45 @@ export default async function StationRTRDetailPage({
   );
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6">
       {/* Breadcrumb Navigation */}
       <div>
         <Link
           href="/bfp"
-          className="inline-flex items-center gap-1.5 py-1 text-xs text-zinc-500 hover:text-black font-semibold transition-colors mb-3 sm:mb-4 touch-manipulation"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-white border border-zinc-300 hover:border-red-600 hover:bg-red-50/40 text-zinc-800 hover:text-red-700 text-xs font-semibold shadow-xs transition-colors mb-3 touch-manipulation min-h-[36px]"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to BFP Operations</span>
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back</span>
         </Link>
 
         {/* Station RTR Header */}
-        <div className="p-4 sm:p-6 lg:p-7 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 relative overflow-hidden shadow-lg">
-          <div className="absolute top-0 right-0 w-40 sm:w-80 h-full bg-white/10 blur-[50px] sm:blur-[80px] pointer-events-none" />
-          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-            <div className="space-y-1.5 sm:space-y-2">
-              <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 border border-white/30 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider">
-                <span className="h-1.5 sm:h-2 w-1.5 sm:w-2 rounded-full bg-white animate-pulse" />
-                <span>RTR SPECIALIZED RESCUE • {station.name.toUpperCase()}</span>
+        <div className="p-5 sm:p-6 rounded-lg bg-red-700 border border-red-800 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-red-200 text-[11px] font-semibold uppercase tracking-wider">
+                <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                <span>Special Operations • {station.name}</span>
               </div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight break-words">
-                Rapid, Tactical, Response (RTR)
+              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight break-words">
+                Special Operations &amp; Rescue
               </h1>
-              <p className="text-xs sm:text-sm text-red-100 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
+              <p className="text-xs sm:text-sm text-red-100/90 max-w-3xl leading-relaxed">
                 Specialized search and rescue detachment, waterborne flood response equipment, and tactical mission logs for {station.name}.
               </p>
             </div>
 
-            <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto shrink-0">
               <RotatingSeal />
-              <div className="px-4 py-2 sm:py-2.5 rounded-xl bg-white/10 border border-white/20 text-center flex-1 sm:flex-initial">
-              <span className="block text-lg sm:text-xl font-black text-white">{rescueAssets.length}</span>
-              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-red-100">Rescue Units</span>
+              <div className="px-4 py-2 rounded-md bg-white/10 border border-white/20 text-center flex-1 sm:flex-initial">
+              <span className="block text-lg sm:text-xl font-bold text-white tabular-nums">{rescueAssets.length}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-red-100">Rescue Units</span>
             </div>
             {isOwner ? (
               <AddEquipmentModal stationId={stationId} />
             ) : isAdmin ? (
-              <div className="px-3.5 py-2.5 sm:py-3 rounded-xl bg-white/10 border border-white/20 text-center flex items-center justify-center gap-1.5 text-red-100">
+              <div className="px-3.5 py-2 rounded-md bg-white/10 border border-white/20 text-center flex items-center justify-center gap-1.5 text-red-100">
                 <Lock className="w-3.5 h-3.5 shrink-0 text-white" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-white">Provincial Oversight (Read-Only)</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-white">Provincial Oversight (Read-Only)</span>
               </div>
             ) : null}
           </div>
@@ -105,7 +104,7 @@ export default async function StationRTRDetailPage({
       {/* SECTION 1: Tactical Rescue Assets */}
       <div className="space-y-4">
         <div>
-          <h2 className="text-xl font-black text-black">RTR Specialized Rescue Assets</h2>
+          <h2 className="text-base sm:text-lg font-bold text-zinc-900">Special Operations Rescue Assets</h2>
           <p className="text-xs text-zinc-500">Dedicated equipment maintained specifically for water rescues, extrications, and extreme weather response.</p>
         </div>
 

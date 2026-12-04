@@ -108,6 +108,14 @@
 
 .animate-spin-slow {
   animation: spinSlow 20s linear infinite;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn {
+    animation: none !important;
+  }
 }
 
 /* Print Styles for Official BFP Reports */

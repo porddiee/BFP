@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Building2,
   Users,
@@ -9,28 +9,37 @@ import {
   Ambulance,
   Search,
   CheckCircle2,
-  ArrowRight,
-  Shield,
-  Phone,
   FileSpreadsheet,
   Printer,
-  Sparkles,
   Info,
-  Download,
-  FileDown,
+  Edit,
+  X,
+  Loader2,
+  AlertTriangle,
 } from "lucide-react";
 import type { StationAdministrativeRecord } from "@/services/administrative";
 import ExportReportModal, { downloadCsvReport } from "./export-report-modal";
+import { updateAdministrativeUpdatesAction } from "@/app/actions/station";
 import { format } from "date-fns";
 
 interface Props {
   initialRecords: StationAdministrativeRecord[];
+  isAdmin?: boolean;
+  userStationId?: string | null;
 }
 
-export default function AdministrativeUpdatesTable({ initialRecords }: Props) {
+export default function AdministrativeUpdatesTable({
+  initialRecords,
+  isAdmin = true,
+  userStationId = null,
+}: Props) {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [districtFilter, setDistrictFilter] = useState("all");
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<StationAdministrativeRecord | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   // Standard categories: All Stations, Mainland Surigao del Norte, Siargao
   const categories = useMemo(() => {
@@ -93,16 +102,16 @@ export default function AdministrativeUpdatesTable({ initialRecords }: Props) {
       {/* 4 Summary Metric Cards (Hidden on print) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print:hidden">
         {/* Card 1: Stations Reported */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-zinc-200/90 shadow-sm flex items-center justify-between">
+        <div className="p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Stations Reported
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-black">
+              <span className="text-2xl font-bold text-zinc-900 tabular-nums">
                 {filteredRecords.length}
               </span>
-              <span className="text-xs font-semibold text-emerald-600">
+              <span className="text-xs font-medium text-emerald-700">
                 100% Active
               </span>
             </div>
@@ -110,83 +119,83 @@ export default function AdministrativeUpdatesTable({ initialRecords }: Props) {
               Surigao del Norte Commands
             </span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 shrink-0">
-            <Building2 className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 shrink-0">
+            <Building2 className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 2: Personnel Force */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-zinc-200/90 shadow-sm flex items-center justify-between">
+        <div className="p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Total Personnel
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-black">
+              <span className="text-2xl font-bold text-zinc-900 tabular-nums">
                 {totals.personnelTotal}
               </span>
-              <span className="text-xs font-semibold text-zinc-500">
+              <span className="text-xs font-medium text-zinc-500">
                 Staff Force
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-semibold">
-              <span className="text-blue-600 font-bold">{totals.personnelMale} Male</span>
+            <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums">
+              <span className="text-blue-700 font-semibold">{totals.personnelMale} Male</span>
               <span className="text-zinc-300">•</span>
-              <span className="text-rose-600 font-bold">{totals.personnelFemale} Female</span>
+              <span className="text-rose-700 font-semibold">{totals.personnelFemale} Female</span>
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
-            <Users className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200/80 flex items-center justify-center text-blue-700 shrink-0">
+            <Users className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 3: Firetruck Fleet */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-zinc-200/90 shadow-sm flex items-center justify-between">
+        <div className="p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-              Fire Engines & Tankers
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              Fire Engines &amp; Tankers
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-black">
+              <span className="text-2xl font-bold text-zinc-900 tabular-nums">
                 {totals.firetruckTotal}
               </span>
-              <span className="text-xs font-semibold text-zinc-500">
+              <span className="text-xs font-medium text-zinc-500">
                 Units Total
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-semibold">
-              <span className="text-red-600 font-bold">{totals.firetruckBfp} BFP</span>
+            <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums">
+              <span className="text-red-700 font-semibold">{totals.firetruckBfp} BFP</span>
               <span className="text-zinc-300">•</span>
-              <span className="text-amber-600 font-bold">{totals.firetruckLgu} LGU</span>
+              <span className="text-amber-700 font-semibold">{totals.firetruckLgu} LGU</span>
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 shrink-0">
-            <Truck className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 shrink-0">
+            <Truck className="w-5 h-5" />
           </div>
         </div>
 
         {/* Card 4: Ambulance Fleet */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-zinc-200/90 shadow-sm flex items-center justify-between">
+        <div className="p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               EMS Ambulances
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-black">
+              <span className="text-2xl font-bold text-zinc-900 tabular-nums">
                 {totals.ambulanceTotal}
               </span>
-              <span className="text-xs font-semibold text-zinc-500">
+              <span className="text-xs font-medium text-zinc-500">
                 Units Total
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-semibold">
-              <span className="text-red-600 font-bold">{totals.ambulanceBfp} BFP</span>
+            <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums">
+              <span className="text-red-700 font-semibold">{totals.ambulanceBfp} BFP</span>
               <span className="text-zinc-300">•</span>
-              <span className="text-emerald-600 font-bold">{totals.ambulanceLgu} LGU</span>
+              <span className="text-emerald-700 font-semibold">{totals.ambulanceLgu} LGU</span>
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
-            <Ambulance className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700 shrink-0">
+            <Ambulance className="w-5 h-5" />
           </div>
         </div>
       </div>
@@ -244,38 +253,62 @@ export default function AdministrativeUpdatesTable({ initialRecords }: Props) {
       </div>
 
       {/* Filter, Search, and Action Controls (Hidden on print) */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-sm print:hidden">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search station, marshal, district or remarks..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-black placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600 transition-all font-medium"
-          />
-        </div>
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-lg bg-white border border-zinc-200 shadow-xs print:hidden">
+        {isAdmin ? (
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search station, marshal, district or remarks..."
+              className="w-full pl-9 pr-4 py-2 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-red-600 focus:border-red-600 transition-colors font-medium"
+            />
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 text-xs text-zinc-600">
+            <Building2 className="w-4 h-4 text-red-700 shrink-0" />
+            <span className="font-semibold text-zinc-900">
+              {filteredRecords[0]?.stationName || "My Station"}
+            </span>
+            <span className="text-zinc-400 hidden sm:inline">• Station Administrative Record</span>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
-          {categories.map((c) => (
+          {isAdmin &&
+            categories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setDistrictFilter(c)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors shrink-0 ${
+                  districtFilter === c
+                    ? "bg-red-700 text-white shadow-xs"
+                    : "bg-zinc-100 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/70"
+                }`}
+              >
+                {c === "all" ? "All Stations" : c}
+              </button>
+            ))}
+
+          {!isAdmin && filteredRecords[0] && filteredRecords[0].id === userStationId && (
             <button
-              key={c}
-              onClick={() => setDistrictFilter(c)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
-                districtFilter === c
-                  ? "bg-red-600 text-white shadow-sm"
-                  : "bg-zinc-100 text-zinc-600 hover:text-black hover:bg-zinc-200/70"
-              }`}
+              onClick={() => {
+                setSaveError("");
+                setEditingRecord(filteredRecords[0]);
+              }}
+              className="px-3.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5 shadow-xs"
             >
-              {c === "all" ? "All Stations" : c}
+              <Edit className="w-3.5 h-3.5" />
+              <span>Edit Station Updates</span>
             </button>
-          ))}
+          )}
 
           {/* Export to Excel (.CSV) Button */}
           <button
             onClick={() => downloadCsvReport(filteredRecords, totals, districtFilter)}
             title="Download formatted Excel (.CSV) spreadsheet"
-            className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 shadow-sm active:scale-95"
+            className="px-3.5 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5 shadow-xs"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span className="hidden sm:inline">Export Excel (.CSV)</span>
@@ -286,7 +319,7 @@ export default function AdministrativeUpdatesTable({ initialRecords }: Props) {
           <button
             onClick={() => setIsExportModalOpen(true)}
             title="Open Print &amp; PDF Export Center"
-            className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 shadow-sm active:scale-95"
+            className="px-3.5 py-1.5 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5 shadow-xs"
           >
             <Printer className="w-4 h-4" />
             <span className="hidden sm:inline">Print / PDF Report</span>
@@ -296,7 +329,7 @@ export default function AdministrativeUpdatesTable({ initialRecords }: Props) {
       </div>
 
       {/* Formal Administrative Table */}
-      <div className="rounded-2xl bg-white border border-zinc-200/90 shadow-md overflow-hidden print:border print:border-black print:shadow-none print:rounded-none">
+      <div className="rounded-lg bg-white border border-zinc-200 shadow-xs overflow-hidden print:border print:border-black print:shadow-none print:rounded-none">
         <div className="overflow-x-auto print:overflow-visible">
           <table className="w-full text-left border-collapse min-w-[900px] print:min-w-full print:border-collapse">
             {/* Multi-Row Hierarchical Table Header */}
@@ -612,6 +645,241 @@ export default function AdministrativeUpdatesTable({ initialRecords }: Props) {
         onClose={() => setIsExportModalOpen(false)}
         onPrintNow={() => window.print()}
       />
+
+      {/* Station Owner Edit Administrative Updates Modal */}
+      {editingRecord && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs overflow-y-auto print:hidden">
+          <div className="relative w-full max-w-2xl bg-white rounded-lg shadow-xl border border-zinc-200 overflow-hidden my-6">
+            <div className="p-5 bg-red-700 text-white flex items-start justify-between">
+              <div>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-red-200 block">
+                  Station Administrative Update
+                </span>
+                <h3 className="text-lg font-bold text-white tracking-tight">
+                  Edit {editingRecord.stationName}
+                </h3>
+                <p className="text-xs text-red-100/90 mt-0.5">
+                  Update your station&apos;s commander, personnel counts, apparatus fleet, and operational remarks.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingRecord(null)}
+                className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSaving(true);
+                setSaveError("");
+                const formData = new FormData(e.currentTarget);
+                formData.append("stationId", editingRecord.id);
+
+                const res = await updateAdministrativeUpdatesAction(formData);
+                if (res?.error) {
+                  setSaveError(res.error);
+                  setSaving(false);
+                } else {
+                  setSaving(false);
+                  setEditingRecord(null);
+                  router.refresh();
+                }
+              }}
+              className="p-5 space-y-4 text-xs font-semibold text-zinc-700 max-h-[75vh] overflow-y-auto"
+            >
+              {saveError && (
+                <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{saveError}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Station Name
+                  </label>
+                  <input
+                    type="text"
+                    name="stationName"
+                    defaultValue={editingRecord.stationName}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Area / Category
+                  </label>
+                  <select
+                    name="district"
+                    defaultValue={editingRecord.district}
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600 bg-white"
+                  >
+                    <option value="Mainland Surigao del Norte">Mainland Surigao del Norte</option>
+                    <option value="Siargao">Siargao</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Marshal / Commander
+                  </label>
+                  <input
+                    type="text"
+                    name="marshalName"
+                    defaultValue={editingRecord.marshalName}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Rank
+                  </label>
+                  <input
+                    type="text"
+                    name="marshalRank"
+                    defaultValue={editingRecord.marshalRank}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Designation
+                  </label>
+                  <input
+                    type="text"
+                    name="marshalPosition"
+                    defaultValue={editingRecord.marshalPosition}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Personnel (Male)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    name="personnelMale"
+                    defaultValue={editingRecord.personnelMale}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Personnel (Female)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    name="personnelFemale"
+                    defaultValue={editingRecord.personnelFemale}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Firetruck (BFP)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    name="firetruckBfp"
+                    defaultValue={editingRecord.firetruckBfp}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Firetruck (LGU)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    name="firetruckLgu"
+                    defaultValue={editingRecord.firetruckLgu}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Ambulance (BFP)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    name="ambulanceBfp"
+                    defaultValue={editingRecord.ambulanceBfp}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                    Ambulance (LGU)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    name="ambulanceLgu"
+                    defaultValue={editingRecord.ambulanceLgu}
+                    required
+                    className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-zinc-600 mb-1">
+                  Operational Remarks
+                </label>
+                <textarea
+                  name="remarks"
+                  rows={3}
+                  defaultValue={editingRecord.remarks}
+                  required
+                  className="w-full px-3 py-2 rounded-md border border-zinc-300 text-zinc-900 text-xs font-medium focus:outline-none focus:border-red-600 resize-none"
+                />
+              </div>
+
+              <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-end gap-2 border-t border-zinc-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingRecord(null)}
+                  className="px-4 py-2 rounded-md border border-zinc-200 text-zinc-700 hover:bg-zinc-50 font-semibold text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-4 py-2 rounded-md bg-red-700 hover:bg-red-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                  <span>Save Administrative Updates</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

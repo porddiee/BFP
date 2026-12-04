@@ -193,12 +193,14 @@ export default function AddFireIncidentModal({ stationId }: Props) {
                     </div>
                     <select
                       name="document_category"
-                      defaultValue="initial_report"
+                      defaultValue="spot_report"
                       className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-black text-xs font-medium focus:outline-none focus:border-red-600 bg-white"
                     >
+                      <option value="spot_report">Spot Report</option>
                       <option value="initial_report">Initial Report</option>
                       <option value="progress_report">Progress Report</option>
                       <option value="final_report">Final Report</option>
+                      <option value="mdfi_afor">MDFI &amp; AFOR</option>
                     </select>
                   </div>
                 </div>

@@ -11,6 +11,9 @@ import DashboardCardsView from "@/components/dashboard/dashboard-cards-view";
 import QuickActionsPanel from "@/components/dashboard/quick-actions-panel";
 import RealTimeActivityFeed from "@/components/dashboard/real-time-activity-feed";
 import StationPerformanceMetrics from "@/components/dashboard/station-performance-metrics";
+import OperationalSummaryStrip, {
+  type SummaryMetricItem,
+} from "@/components/dashboard/operational-summary-strip";
 
 export default async function DashboardPage() {
   const profile = await getCurrentProfile();
@@ -68,81 +71,176 @@ export default async function DashboardPage() {
     district: s.district,
   }));
 
+  // Build real operational summary metrics from existing database records
+  const myStationRecord =
+    !isAdmin && userStation
+      ? stations.find((s) => s.id === userStation.id)
+      : null;
+  const myStationPerf =
+    !isAdmin && userStation
+      ? performanceMetrics.find((m) => m.stationId === userStation.id)
+      : null;
+
+  const summaryItems: SummaryMetricItem[] = isAdmin
+    ? [
+        {
+          label: "Fire Stations",
+          value: summaryMetrics.totalStations,
+          subtext: "Registered & active",
+          href: "/stations",
+          icon: "stations",
+        },
+        {
+          label: "Pending Approvals",
+          value: pendingCount,
+          subtext: pendingCount > 0 ? "Awaiting review" : "All caught up",
+          href: "/admin/registrations",
+          icon: "pending",
+          highlight: pendingCount > 0,
+        },
+        {
+          label: "Personnel Force",
+          value: summaryMetrics.totalPersonnelDuty,
+          subtext: "Active roster records",
+          href: "/administrative-updates",
+          icon: "personnel",
+        },
+        {
+          label: "Apparatus Fleet",
+          value: summaryMetrics.operationalFleetCount,
+          subtext: "Firetrucks & ambulances",
+          href: "/administrative-updates",
+          icon: "equipment",
+        },
+        {
+          label: "Incident Reports",
+          value: summaryMetrics.totalIncidentsCount,
+          subtext: `${summaryMetrics.totalFireIncidents} Fire • ${summaryMetrics.totalEMSIncidents} EMS`,
+          href: "/bfp",
+          icon: "incidents",
+        },
+      ]
+    : [
+        {
+          label: "My Station",
+          value: userStation ? "Active" : "Unassigned",
+          subtext: userStation ? userStation.name : "Setup required",
+          href: "/stations",
+          icon: "stations",
+        },
+        {
+          label: "Personnel Roster",
+          value: myStationRecord?.personnelTotal ?? 0,
+          subtext: myStationRecord
+            ? `${myStationRecord.personnelMale} Male • ${myStationRecord.personnelFemale} Female`
+            : "No personnel data",
+          href: userStation ? `/stations/${userStation.id}/personnel` : "/stations",
+          icon: "personnel",
+        },
+        {
+          label: "Apparatus Fleet",
+          value: myStationRecord
+            ? myStationRecord.firetruckTotal + myStationRecord.ambulanceTotal
+            : 0,
+          subtext: myStationRecord
+            ? `${myStationRecord.firetruckTotal} Firetruck • ${myStationRecord.ambulanceTotal} Ambulance`
+            : "No equipment data",
+          href: userStation ? `/stations/${userStation.id}/equipment` : "/stations",
+          icon: "equipment",
+        },
+        {
+          label: "Station Incidents",
+          value: myStationPerf?.totalIncidents ?? 0,
+          subtext: myStationPerf
+            ? `${myStationPerf.fireCount} Fire • ${myStationPerf.emsCount} EMS`
+            : "No incidents logged",
+          href: "/bfp",
+          icon: "incidents",
+        },
+      ];
+
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Welcome Banner */}
-      <div className="p-4 sm:p-6 lg:p-7 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 relative overflow-hidden shadow-lg">
-        <div className="absolute top-0 right-0 w-40 sm:w-80 h-full bg-white/10 blur-[50px] sm:blur-[80px] pointer-events-none" />
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-          <div className="space-y-1.5 sm:space-y-2">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 border border-white/30 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider">
-              <span className="h-1.5 sm:h-2 w-1.5 sm:w-2 rounded-full bg-white animate-pulse" />
-              <span>
+    <div className="space-y-5">
+      {/* Command Header */}
+      <header className="px-5 py-4 sm:px-6 sm:py-5 rounded-lg bg-red-700 border border-red-800 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {/* Rotating Surigao del Norte Seal Logo */}
+            <div className="relative shrink-0 flex items-center justify-center">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-1 bg-white/10 border border-white/25 flex items-center justify-center overflow-hidden">
+                <Image
+                  src="/images/Surigao del Norte Fire Protection Seal.png"
+                  alt="Surigao del Norte Fire Protection Seal"
+                  width={64}
+                  height={64}
+                  className="w-full h-full object-contain animate-spin-slow select-none pointer-events-none"
+                  priority
+                />
+              </div>
+            </div>
+
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-2 text-red-100 text-[11px] font-semibold uppercase tracking-wider">
+                <span className="h-1.5 w-1.5 rounded-full bg-white shrink-0" />
+                <span className="truncate">
+                  {isAdmin
+                    ? "Provincial Admin • Surigao del Norte"
+                    : userStation
+                    ? `Station Officer • ${userStation.name}`
+                    : "Station Officer Portal"}
+                </span>
+              </div>
+              <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight break-words">
+                Welcome back, {profile.first_name} {profile.last_name}
+              </h1>
+              <p className="text-xs sm:text-[13px] text-red-100/90 max-w-2xl leading-snug">
                 {isAdmin
-                  ? "PROVINCIAL ADMIN • SURIGAO DEL NORTE"
+                  ? "Manage fire stations across Surigao del Norte. Review personnel, equipment, real-time activity, and operational performance."
                   : userStation
-                  ? `STATION OFFICER • ${userStation.name.toUpperCase()}`
-                  : "STATION OFFICER PORTAL"}
-              </span>
+                  ? `Operational command center for ${userStation.name}. Manage personnel rosters, fleet equipment, and report incidents.`
+                  : "Manage your station personnel, equipment, and incident reports."}
+              </p>
             </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight break-words">
-              Welcome back, {profile.first_name} {profile.last_name}
-            </h1>
-            <p className="text-xs sm:text-sm text-red-100 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              {isAdmin
-                ? "Manage fire stations across Surigao del Norte. Review personnel, equipment, real-time activity, and operational performance."
-                : userStation
-                ? `Manage operations for ${userStation.name}. Track personnel, equipment, incidents, and duty schedules.`
-                : "Manage your station operations. Track personnel, equipment, incidents, and duty schedules."}
-            </p>
           </div>
 
-          {/* Rotating Surigao del Norte Seal Logo - Moved to Right */}
-          <div className="relative shrink-0 flex items-center justify-center">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full p-1 bg-white/10 backdrop-blur-sm border border-white/20 shadow-md flex items-center justify-center overflow-hidden">
-              <Image
-                src="/images/Surigao del Norte Fire Protection Seal.png"
-                alt="Surigao del Norte Fire Protection Seal"
-                width={96}
-                height={96}
-                className="w-full h-full object-contain animate-spin-slow drop-shadow-md select-none pointer-events-none"
-                priority
-              />
+          {isAdmin && pendingCount > 0 && (
+            <div className="flex shrink-0">
+              <Link
+                href="/admin/registrations"
+                className="w-full sm:w-auto px-4 py-2 rounded-md bg-white text-red-700 hover:bg-red-50 font-semibold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-xs shrink-0 touch-manipulation min-h-[38px]"
+              >
+                <ShieldAlert className="w-4 h-4 shrink-0" />
+                <span>Pending Users ({pendingCount})</span>
+              </Link>
             </div>
-          </div>
+          )}
         </div>
+      </header>
 
-        {isAdmin && pendingCount > 0 && (
-          <div className="flex pt-1 sm:pt-0">
-            <Link
-              href="/admin/registrations"
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white text-red-600 hover:bg-red-50 active:bg-zinc-100 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md shrink-0 touch-manipulation min-h-[44px]"
-            >
-              <ShieldAlert className="w-4 h-4 shrink-0" />
-              <span>Pending Users ({pendingCount})</span>
-            </Link>
-          </div>
-        )}
-      </div>
+      {/* 1. Operational Summary Metrics (real database counts) */}
+      <OperationalSummaryStrip items={summaryItems} />
 
-      {/* 1. Quick Actions Panel: Role-tailored (admin vs station user) */}
+      {/* 2. Quick Actions Panel: floating action button with flyout (role-tailored) */}
       <QuickActionsPanel
         isAdmin={isAdmin}
         userStationId={userStation?.id}
         stations={stationOptions}
       />
 
-      {/* 2. Command Center Modules with Grid / List Layout Toggle */}
+      {/* 3. Command Center Modules with Grid / List Layout Toggle */}
       <DashboardCardsView stationsCount={stationsCount} />
 
-      {/* 3. Operations Section: Role-tailored layout */}
+      {/* 4. Operations Section: Role-tailored layout */}
       {isAdmin ? (
         /* Admin side: Side-by-side Real-Time Activity Feed & Station Performance Metrics */
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <RealTimeActivityFeed initialActivities={activities} />
           <StationPerformanceMetrics metrics={performanceMetrics} />
         </div>
-      ) : null}
+      ) : (
+        /* Station side: Operations section intentionally hidden for station users */
+        null
+      )}
     </div>
   );
 }

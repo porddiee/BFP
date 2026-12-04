@@ -59,16 +59,38 @@ export async function signUp(email: string, password: string, profileData: {
 export async function signIn(email: string, password: string) {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  let result = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
-  if (error) {
-    throw new Error(`Sign in failed: ${error.message}`);
+  // Retry once on transient Node fetch/socket errors
+  if (
+    result.error &&
+    (result.error.message === "fetch failed" ||
+      result.error.name === "AuthRetryableFetchError")
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    result = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
   }
 
-  return data;
+  if (result.error) {
+    if (
+      result.error.message === "fetch failed" ||
+      result.error.name === "AuthRetryableFetchError"
+    ) {
+      console.error("Supabase signIn network failure:", result.error);
+      throw new Error(
+        "Unable to connect to the authentication server. Please check your internet connection and try again."
+      );
+    }
+    throw new Error(`Sign in failed: ${result.error.message}`);
+  }
+
+  return result.data;
 }
 
 /**

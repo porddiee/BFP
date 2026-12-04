@@ -23,15 +23,15 @@ export function ViewToggle({
     <div
       role="group"
       aria-label="View layout switch"
-      className={`inline-flex items-center p-1 rounded-xl bg-zinc-100 border border-zinc-200/90 shadow-inner ${className}`}
+      className={`inline-flex items-center p-1 rounded-md bg-zinc-100 border border-zinc-200 ${className}`}
     >
       <button
         type="button"
         onClick={() => onChange("grid")}
-        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all touch-manipulation min-h-[32px] ${
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors touch-manipulation min-h-[30px] ${
           mode === "grid"
-            ? "bg-white text-zinc-900 shadow-sm border border-zinc-200"
-            : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60"
+            ? "bg-white text-zinc-900 shadow-xs"
+            : "text-zinc-500 hover:text-zinc-900"
         }`}
         aria-pressed={mode === "grid"}
         title="Switch to Grid View"
@@ -43,10 +43,10 @@ export function ViewToggle({
       <button
         type="button"
         onClick={() => onChange("list")}
-        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all touch-manipulation min-h-[32px] ${
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors touch-manipulation min-h-[30px] ${
           mode === "list"
-            ? "bg-white text-zinc-900 shadow-sm border border-zinc-200"
-            : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60"
+            ? "bg-white text-zinc-900 shadow-xs"
+            : "text-zinc-500 hover:text-zinc-900"
         }`}
         aria-pressed={mode === "list"}
         title="Switch to List View"

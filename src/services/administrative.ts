@@ -1,6 +1,7 @@
 import { getStations } from "@/services/stations";
 import { getStationMembers } from "@/services/personnel";
 import { getEquipment } from "@/services/equipment";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const FEMALE_NAMES = new Set([
   "maria", "cristina", "arlene", "leizel", "maricar", "mary", "jane", "sarah", "grace", "ana",
@@ -148,6 +149,7 @@ const KNOWN_STATION_METADATA: Record<string, Partial<StationAdministrativeRecord
 
 export async function getAdministrativeUpdatesData(): Promise<StationAdministrativeRecord[]> {
   const stations = await getStations();
+  const adminSupabase = createAdminClient();
   const records: StationAdministrativeRecord[] = [];
 
   for (const station of stations) {
@@ -163,14 +165,24 @@ export async function getAdministrativeUpdatesData(): Promise<StationAdministrat
       }
     }
 
-    // Fetch live database members and equipment
+    // Fetch live database members, equipment, and any saved station administrative overrides
     let members: any[] = [];
     let equipment: any[] = [];
+    let override: Partial<StationAdministrativeRecord> | null = null;
     try {
-      [members, equipment] = await Promise.all([
+      const [membersRes, equipmentRes, overrideRes] = await Promise.all([
         getStationMembers(station.id),
         getEquipment(station.id),
+        adminSupabase.storage
+          .from("incident-files")
+          .download(`administrative-overrides/${station.id}.json`),
       ]);
+      members = membersRes;
+      equipment = equipmentRes;
+      if (overrideRes.data) {
+        const text = await overrideRes.data.text();
+        override = JSON.parse(text);
+      }
     } catch (e) {
       console.error(`Error loading details for station ${station.id}:`, e);
     }
@@ -246,6 +258,14 @@ export async function getAdministrativeUpdatesData(): Promise<StationAdministrat
       ambulanceLgu = Math.max(ambulanceLgu, known.ambulanceLgu ?? 0);
     }
 
+    const finalMale = override?.personnelMale ?? maleCount;
+    const finalFemale = override?.personnelFemale ?? femaleCount;
+    const finalPersonnelTotal = override ? finalMale + finalFemale : personnelTotal;
+    const finalFireBfp = override?.firetruckBfp ?? firetruckBfp;
+    const finalFireLgu = override?.firetruckLgu ?? firetruckLgu;
+    const finalAmbBfp = override?.ambulanceBfp ?? ambulanceBfp;
+    const finalAmbLgu = override?.ambulanceLgu ?? ambulanceLgu;
+
     records.push({
       id: station.id,
       stationName: station.name,
@@ -253,19 +273,22 @@ export async function getAdministrativeUpdatesData(): Promise<StationAdministrat
       address: station.address,
       contactNumber: station.contact_number || "Not listed",
       email: station.email || "station@bfp.gov.ph",
-      marshalName,
-      marshalRank,
-      marshalPosition,
-      personnelMale: maleCount,
-      personnelFemale: femaleCount,
-      personnelTotal,
-      firetruckBfp,
-      firetruckLgu,
-      firetruckTotal: firetruckBfp + firetruckLgu,
-      ambulanceBfp,
-      ambulanceLgu,
-      ambulanceTotal: ambulanceBfp + ambulanceLgu,
-      remarks: known?.remarks || "100% Operational Readiness. 24/7 on Alert. Frontline response crew active.",
+      marshalName: override?.marshalName || marshalName,
+      marshalRank: override?.marshalRank || marshalRank,
+      marshalPosition: override?.marshalPosition || marshalPosition,
+      personnelMale: finalMale,
+      personnelFemale: finalFemale,
+      personnelTotal: finalPersonnelTotal,
+      firetruckBfp: finalFireBfp,
+      firetruckLgu: finalFireLgu,
+      firetruckTotal: finalFireBfp + finalFireLgu,
+      ambulanceBfp: finalAmbBfp,
+      ambulanceLgu: finalAmbLgu,
+      ambulanceTotal: finalAmbBfp + finalAmbLgu,
+      remarks:
+        override?.remarks ||
+        known?.remarks ||
+        "100% Operational Readiness. 24/7 on Alert. Frontline response crew active.",
       operationalStatus: known?.operationalStatus || "operational",
     });
   }

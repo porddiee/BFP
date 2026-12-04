@@ -188,29 +188,29 @@ export default function ExportReportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border-2 border-zinc-200 overflow-hidden my-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-white rounded-lg shadow-xl border border-zinc-200 overflow-hidden my-6">
         {/* Header Banner */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-red-600 to-red-700 text-white relative">
+        <div className="p-5 bg-red-700 text-white relative">
           <div className="flex items-start justify-between">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold uppercase tracking-wider">
+              <div className="inline-flex items-center gap-1.5 text-red-200 text-[10px] font-semibold uppercase tracking-wider">
                 <FileDown className="w-3 h-3" />
-                <span>Export & Print Center</span>
+                <span>Export &amp; Print Center</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+              <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
                 Administrative Report Export
               </h2>
-              <p className="text-xs text-red-100 max-w-lg">
+              <p className="text-xs text-red-100/90 max-w-lg">
                 Generate official BFP Provincial Headquarters accomplishment reports for documentation, LGU submission, or archive.
               </p>
             </div>
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white transition-colors"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>

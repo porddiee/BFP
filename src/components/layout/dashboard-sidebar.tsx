@@ -31,14 +31,16 @@ interface Props {
   pendingCount?: number;
   userStationId?: string | null;
   userStationName?: string | null;
+  onDesktopExpandChange?: (expanded: boolean) => void;
 }
 
-export default function DashboardSidebar({ 
-  profile, 
-  isAdmin, 
+export default function DashboardSidebar({
+  profile,
+  isAdmin,
   pendingCount = 0,
   userStationId = null,
-  userStationName = null
+  userStationName = null,
+  onDesktopExpandChange,
 }: Props) {
   const pathname = usePathname();
   const [isHovered, setIsHovered] = useState(false);
@@ -47,6 +49,11 @@ export default function DashboardSidebar({
 
   // When drawer is open on mobile, text and sub-items must be expanded
   const isExpanded = isHovered || isPinned || mobileOpen;
+  const isDesktopExpanded = isHovered || isPinned;
+
+  useEffect(() => {
+    onDesktopExpandChange?.(isDesktopExpanded);
+  }, [isDesktopExpanded, onDesktopExpandChange]);
 
   // Lock background scroll on mobile when drawer is open
   useEffect(() => {
@@ -97,7 +104,7 @@ export default function DashboardSidebar({
         href: "/bfp",
         icon: AlertTriangle,
         active: pathname.startsWith("/bfp"),
-        desc: "RTR, Fire & EMS",
+        desc: "Special Operations, Fire & EMS",
       },
       {
         name: "Station Approval",
@@ -119,11 +126,11 @@ export default function DashboardSidebar({
         desc: "Station Status",
       },
       {
-        name: userStationName ? userStationName : "My Station",
-        href: userStationId ? `/stations/${userStationId}` : "/stations",
+        name: "My Station",
+        href: "/stations",
         icon: Building2,
-        active: pathname === "/stations" || (!!userStationId && pathname === `/stations/${userStationId}`),
-        desc: userStationName ? "Active Command Unit" : "Register / View Station",
+        active: pathname === "/stations" || (!!userStationId && pathname.startsWith(`/stations/${userStationId}`)),
+        desc: userStationName ? userStationName : "Register / View Station",
       },
       {
         name: "Administrative Updates",
@@ -133,7 +140,7 @@ export default function DashboardSidebar({
         desc: "Stations & fleet matrix",
       },
       {
-        name: "BFP Operations",
+        name: "Operation Data",
         href: "/bfp",
         icon: AlertTriangle,
         active: pathname.startsWith("/bfp"),
@@ -147,17 +154,17 @@ export default function DashboardSidebar({
       {/* Mobile Menu Top Bar */}
       <div className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-zinc-200 px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between shadow-sm print:hidden">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center text-white red-glow shadow-sm shrink-0">
+          <div className="w-9 h-9 flex items-center justify-center shrink-0">
             <Logo size="sm" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-black text-sm text-black tracking-wide">BFP SDN PHQ</span>
-              <span className="bg-red-600 text-[8px] font-bold px-1.5 py-0.5 rounded text-white tracking-wider uppercase">
+              <span className="font-bold text-sm text-zinc-900 tracking-tight">BFP SDN PHQ</span>
+              <span className="bg-red-700 text-[9px] font-semibold px-1.5 py-0.5 rounded text-white tracking-wider uppercase">
                 {isAdmin ? "ADMIN" : "STATION"}
               </span>
             </div>
-            <span className="text-[10px] text-zinc-500 block leading-tight font-semibold">
+            <span className="text-[11px] text-zinc-500 block leading-tight font-medium">
               {isAdmin ? "Provincial Command" : userStationName || "Station Portal"}
             </span>
           </div>
@@ -185,36 +192,41 @@ export default function DashboardSidebar({
       <aside
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`fixed top-0 left-0 bottom-0 z-50 bg-white border-r border-zinc-200 shadow-xl flex flex-col justify-between transition-all duration-300 ease-in-out print:hidden ${
-          isPinned ? "lg:w-64" : isExpanded ? "lg:w-64 lg:shadow-2xl" : "lg:w-[72px]"
+        style={{
+          transitionDuration: "300ms",
+          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+        className={`fixed top-0 left-0 bottom-0 z-50 bg-white border-r border-zinc-200 flex flex-col justify-between transition-[width,transform,box-shadow] will-change-[width] motion-reduce:transition-none print:hidden ${
+          isPinned ? "lg:w-[260px]" : isExpanded ? "lg:w-[260px] shadow-lg" : "lg:w-[76px]"
         } ${
-          mobileOpen ? "translate-x-0 w-[290px] sm:w-80" : "-translate-x-full lg:translate-x-0"
+          mobileOpen ? "translate-x-0 w-[280px] shadow-xl" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         {/* Top: Logo & Brand */}
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="h-16 px-4 flex items-center justify-between border-b border-zinc-100 shrink-0">
+          <div className="h-16 px-[18px] flex items-center justify-between border-b border-zinc-200/80 shrink-0">
             <Link
               href="/dashboard"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-3 overflow-hidden transition-all group"
+              title="BFP SDN PHQ — Dashboard"
+              className="flex items-center gap-3 overflow-hidden min-w-0 group"
             >
-              <div className="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-white shrink-0 red-glow group-hover:scale-105 transition-transform shadow-md">
+              <div className="w-10 h-10 flex items-center justify-center shrink-0">
                 <Logo size="md" />
               </div>
 
               <div
-                className={`transition-opacity duration-300 whitespace-nowrap ${
-                  isExpanded ? "opacity-100" : "opacity-0 pointer-events-none lg:block hidden"
+                className={`transition-opacity duration-200 motion-reduce:transition-none whitespace-nowrap overflow-hidden ${
+                  isExpanded ? "opacity-100" : "opacity-0 w-0 pointer-events-none"
                 }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="font-black text-sm tracking-wider text-black">BFP SDN PHQ</span>
-                  <span className="bg-red-600 text-[8px] font-bold px-1.5 py-0.5 rounded text-white tracking-widest uppercase">
+                  <span className="font-bold text-sm tracking-tight text-zinc-900">BFP SDN PHQ</span>
+                  <span className="bg-red-700 text-[9px] font-semibold px-1.5 py-0.5 rounded text-white tracking-wider uppercase">
                     {isAdmin ? "ADMIN" : "STATION"}
                   </span>
                 </div>
-                <span className="text-[10px] text-zinc-500 font-semibold block truncate max-w-[150px]">
+                <span className="text-[11px] text-zinc-500 font-medium block">
                   {isAdmin ? "Provincial Command" : userStationName || "Station Command"}
                 </span>
               </div>
@@ -242,48 +254,59 @@ export default function DashboardSidebar({
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-3 space-y-1.5 overflow-y-auto flex-1 overscroll-contain">
+          <nav className={`p-3 space-y-1 flex-1 overscroll-contain ${isExpanded ? "overflow-y-auto" : "overflow-visible"}`}>
             {navItems.map((item: any) => {
               const Icon = item.icon;
               return (
-                <div key={item.name} className="space-y-1">
+                <div key={item.name} className="space-y-0.5">
                   <Link
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`relative flex items-center gap-3.5 px-3 py-3 rounded-xl text-xs font-bold transition-all group touch-manipulation min-h-[46px] ${
+                    title={!isExpanded ? item.name : undefined}
+                    className={`relative flex items-center gap-3.5 px-[15px] py-2.5 rounded-lg text-xs font-medium transition-colors motion-reduce:transition-none group touch-manipulation min-h-[44px] ${
                       item.active
-                        ? "bg-red-50 text-red-600 border border-red-200/80 shadow-sm"
-                        : "text-zinc-600 hover:text-black hover:bg-zinc-100 active:bg-zinc-200"
+                        ? "bg-red-50/90 text-red-700 font-semibold"
+                        : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80"
                     }`}
                   >
                     {/* Active Bar Indicator */}
                     {item.active && (
-                      <span className="absolute left-0 top-2 bottom-2 w-1 bg-red-600 rounded-r" />
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-red-600 rounded-r" />
                     )}
 
                     <div
                       className={`w-5 h-5 flex items-center justify-center shrink-0 ${
-                        item.active ? "text-red-600" : "text-zinc-500 group-hover:text-black"
+                        item.active ? "text-red-700" : "text-zinc-500 group-hover:text-zinc-900"
                       }`}
                     >
-                      <Icon className="w-5 h-5" />
+                      <Icon className="w-[18px] h-[18px]" />
                     </div>
 
-                    {/* Text Label & Subtext */}
+                    {/* Tooltip when collapsed on desktop */}
+                    {!isExpanded && (
+                      <span
+                        role="tooltip"
+                        className="hidden lg:block pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-full ml-3 px-2.5 py-1.5 rounded-md bg-zinc-900 text-white text-xs font-medium whitespace-nowrap shadow-md z-50"
+                      >
+                        {item.name}
+                      </span>
+                    )}
+
+                    {/* Text Label & Subtext (Always mounted for smooth opacity + width transition) */}
                     <div
-                      className={`flex-1 transition-opacity duration-300 overflow-hidden whitespace-nowrap ${
-                        isExpanded ? "opacity-100" : "opacity-0 pointer-events-none lg:block hidden"
+                      className={`flex-1 min-w-0 overflow-hidden transition-opacity duration-200 motion-reduce:transition-none ${
+                        isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-black truncate max-w-[150px]">{item.name}</span>
+                      <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                        <span className="text-[13px] font-semibold leading-snug">{item.name}</span>
                         {item.badge && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white shrink-0 ml-1">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500 text-white shrink-0">
                             {item.badge}
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-zinc-400 block font-normal truncate">
+                      <span className="text-[11px] text-zinc-400 block font-normal leading-snug whitespace-nowrap">
                         {item.desc}
                       </span>
                     </div>
@@ -299,11 +322,10 @@ export default function DashboardSidebar({
                             key={sub.name}
                             href={sub.href}
                             onClick={() => setMobileOpen(false)}
-                            className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors touch-manipulation min-h-[38px] ${
-                              sub.active
-                                ? "bg-red-100/70 text-red-700 font-bold"
-                                : "text-zinc-500 hover:text-black hover:bg-zinc-100/70 active:bg-zinc-200"
-                            }`}
+                            className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors touch-manipulation min-h-[38px] ${sub.active
+                              ? "bg-red-100/70 text-red-700 font-bold"
+                              : "text-zinc-500 hover:text-black hover:bg-zinc-100/70 active:bg-zinc-200"
+                              }`}
                           >
                             <SubIcon className="w-4 h-4 shrink-0" />
                             <span>{sub.name}</span>
@@ -319,22 +341,34 @@ export default function DashboardSidebar({
         </div>
 
         {/* Bottom: User Profile & Logout */}
-        <div className="p-3 border-t border-zinc-100 bg-zinc-50/70 shrink-0">
+        <div className="p-3 border-t border-zinc-200/80 bg-zinc-50/60 shrink-0 space-y-1.5">
           {profile && (
-            <div className="flex items-center gap-3 p-2 rounded-xl mb-2">
-              <div className="w-9 h-9 rounded-full bg-red-100 border border-red-200 flex items-center justify-center text-xs font-black text-red-600 shrink-0">
+            <div
+              title={!isExpanded ? `${profile.first_name} ${profile.last_name}` : undefined}
+              className="relative group flex items-center gap-3 px-[7px] py-1.5 rounded-lg"
+            >
+              <div className="w-9 h-9 rounded-full bg-red-50 border border-red-200 flex items-center justify-center text-xs font-bold text-red-700 shrink-0">
                 {profile.first_name[0]}{profile.last_name[0]}
               </div>
 
-              <div
-                className={`flex-1 transition-opacity duration-300 overflow-hidden whitespace-nowrap ${
-                  isExpanded ? "opacity-100" : "opacity-0 pointer-events-none lg:block hidden"
-                }`}
-              >
-                <span className="text-xs font-bold text-black block truncate leading-tight">
+              {!isExpanded && (
+                <span
+                  role="tooltip"
+                  className="hidden lg:block pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-full ml-3 px-2.5 py-1.5 rounded-md bg-zinc-900 text-white text-xs font-medium whitespace-nowrap shadow-md z-50"
+                >
                   {profile.first_name} {profile.last_name}
                 </span>
-                <span className="text-[10px] font-bold text-red-600 uppercase tracking-wider block">
+              )}
+
+              <div
+                className={`flex-1 min-w-0 overflow-hidden transition-opacity duration-200 motion-reduce:transition-none whitespace-nowrap ${
+                  isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
+              >
+                <span className="text-xs font-semibold text-zinc-900 block leading-tight">
+                  {profile.first_name} {profile.last_name}
+                </span>
+                <span className="text-[10px] font-semibold text-red-700 uppercase tracking-wider block mt-0.5">
                   {isAdmin ? "Provincial Admin" : "Station Officer"}
                 </span>
               </div>
@@ -345,12 +379,21 @@ export default function DashboardSidebar({
           <form action={logoutAction}>
             <button
               type="submit"
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-zinc-600 hover:text-red-600 hover:bg-red-50 active:bg-red-100 transition-colors group touch-manipulation min-h-[42px]"
+              title={!isExpanded ? "Sign Out" : undefined}
+              className="relative w-full flex items-center gap-3.5 px-[15px] py-2 rounded-lg text-xs font-semibold text-zinc-600 hover:text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none group touch-manipulation min-h-[40px]"
             >
-              <LogOut className="w-5 h-5 text-zinc-400 group-hover:text-red-600 shrink-0" />
+              <LogOut className="w-[18px] h-[18px] text-zinc-400 group-hover:text-red-700 shrink-0" />
+              {!isExpanded && (
+                <span
+                  role="tooltip"
+                  className="hidden lg:block pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-full ml-3 px-2.5 py-1.5 rounded-md bg-zinc-900 text-white text-xs font-medium whitespace-nowrap shadow-md z-50"
+                >
+                  Sign Out
+                </span>
+              )}
               <span
-                className={`transition-opacity duration-300 whitespace-nowrap ${
-                  isExpanded ? "opacity-100" : "opacity-0 pointer-events-none lg:block hidden"
+                className={`whitespace-nowrap overflow-hidden transition-opacity duration-200 motion-reduce:transition-none ${
+                  isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
                 }`}
               >
                 Sign Out

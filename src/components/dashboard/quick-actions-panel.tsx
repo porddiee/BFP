@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -35,12 +35,46 @@ export default function QuickActionsPanel({
   stations,
 }: Props) {
   const router = useRouter();
+  const [isOpen, setIsOpen] = useState(false);
   const [stationPickerAction, setStationPickerAction] = useState<{
     type: "fire" | "ems" | "personnel" | "equipment" | "schedule";
     title: string;
     description: string;
     targetRoute: (stId: string) => string;
   } | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Reset station picker when panel closes
+  useEffect(() => {
+    if (!isOpen) setStationPickerAction(null);
+  }, [isOpen]);
+
+  /* Close flyout when clicking outside the button/panel */
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        isOpen &&
+        panelRef.current &&
+        !panelRef.current.contains(event.target as Node) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isOpen]);
+
+  /* Close flyout on Escape */
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && isOpen) setIsOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   /** Station user: navigate directly to their own station route */
   const handleStationAction = (
@@ -51,133 +85,151 @@ export default function QuickActionsPanel({
   ) => {
     if (userStationId) {
       router.push(targetRoute(userStationId));
+    } else {
+      setStationPickerAction({ type, title, description, targetRoute });
+      setIsOpen(false);
     }
   };
 
   return (
-    <div className="rounded-2xl bg-white border border-zinc-200/90 shadow-sm p-4 sm:p-6 space-y-4">
-      {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-bold">
-            <Zap className="w-4 h-4" />
+    <div className="pointer-events-none fixed bottom-6 right-6 z-50">
+      {/* Floating Action Button */}
+      <button
+        ref={buttonRef}
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+        aria-label={isOpen ? "Close Tactical Quick Actions" : "Open Tactical Quick Actions"}
+        className="pointer-events-auto inline-flex items-center justify-center rounded-full bg-red-700 border border-red-800 h-12 w-12 text-white shadow-lg shadow-red-900/20 hover:bg-red-600 hover:shadow-red-900/30 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+      >
+        <Zap className="w-5 h-5" />
+      </button>
+
+      {/* Flyout Panel */}
+      <div
+        className={`pointer-events-auto fixed inset-x-3 bottom-[86px] sm:inset-x-auto sm:right-10 sm:w-96 rounded-xl bg-white border border-zinc-200 shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ease-out ${
+          isOpen ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
+        }`}
+      >
+        {/* Panel Header */}
+        <div className="relative border-b border-zinc-100 bg-white/80 p-4 sm:p-5 backdrop-blur-sm sticky top-0 z-10">
+          <div className="pr-10 flex items-start justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-zinc-900 tracking-tight">
+                Tactical Quick Actions
+              </h2>
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Operational shortcuts for provincial command and station workflows.
+              </p>
+            </div>
+
+            <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+              {isAdmin ? "Provincial Command" : "Station Operations"}
+            </span>
           </div>
-          <div>
-            <h2 className="text-base sm:text-lg font-black text-black tracking-tight">
-              Tactical Quick Actions
-            </h2>
-            <p className="text-[11px] sm:text-xs text-zinc-500">
-              One-click access to critical command workflows and operations.
-            </p>
-          </div>
+
+          <button
+            onClick={() => setIsOpen(false)}
+            className="absolute right-3 top-3 p-1.5 rounded-md text-zinc-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+            aria-label="Close Tactical Quick Actions"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider hidden sm:inline">
-          {isAdmin ? "Provincial Command" : "Station Operations"}
-        </span>
-      </div>
-
-      {isAdmin ? (
-        /* ─────────────────────────────────────────────────────
-           ADMIN — view-only / oversight actions (5 tiles)
-           ───────────────────────────────────────────────────── */
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
-          {/* 1. All Stations */}
+        {/* Tiles Grid */}
+        <div className="overflow-y-auto max-h-[60vh] p-3 sm:p-4">
+          {isAdmin ? (
+            /* ADMIN — view-only / oversight actions (5 compact tiles) */
+            <div className="grid grid-cols-1 gap-3">
           <Link
             href="/stations"
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-red-600 bg-white hover:bg-red-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-red-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-red-100 text-red-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <Building2 className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-red-100 text-red-700 flex items-center justify-center shrink-0 group-hover:bg-red-700 group-hover:text-white transition-colors">
+              <Building2 className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-red-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 All Stations
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
                 Province-wide view
               </span>
             </div>
           </Link>
 
-          {/* 2. BFP Operations */}
           <Link
             href="/bfp"
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-orange-600 bg-white hover:bg-orange-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-orange-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <Flame className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center shrink-0 group-hover:bg-orange-700 group-hover:text-white transition-colors">
+              <Flame className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-orange-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 BFP Operations
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
                 Incidents overview
               </span>
             </div>
           </Link>
 
-          {/* 3. Export Report */}
           <Link
             href="/administrative-updates"
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-emerald-600 bg-white hover:bg-emerald-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-emerald-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <FileSpreadsheet className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+              <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-emerald-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Export Report
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
                 PDF / Excel matrix
               </span>
             </div>
           </Link>
 
-          {/* 4. Approve Registrations */}
           <Link
             href="/admin/registrations"
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-blue-600 bg-white hover:bg-blue-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-blue-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover:bg-blue-700 group-hover:text-white transition-colors">
+              <CheckCircle2 className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-blue-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Approve Users
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
                 Pending registrations
               </span>
             </div>
           </Link>
 
-          {/* 5. Admin Updates */}
           <Link
             href="/administrative-updates"
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-amber-600 bg-white hover:bg-amber-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-amber-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <Zap className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 group-hover:bg-amber-700 group-hover:text-white transition-colors">
+              <Zap className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-amber-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Admin Updates
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
                 Memos &amp; directives
               </span>
             </div>
           </Link>
         </div>
       ) : (
-        /* ─────────────────────────────────────────────────────
-           STATION USER — operational CRUD actions (6 tiles)
-           ───────────────────────────────────────────────────── */
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
-          {/* 1. Report Fire */}
+        /* STATION USER — operational CRUD actions (6 compact tiles) */
+        <div className="grid grid-cols-1 gap-3">
           <button
             onClick={() =>
               handleStationAction(
@@ -187,22 +239,21 @@ export default function QuickActionsPanel({
                 (stId) => `/bfp/fire-incidents/${stId}`
               )
             }
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-red-600 bg-white hover:bg-red-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-red-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-red-100 text-red-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <Flame className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-red-100 text-red-700 flex items-center justify-center shrink-0 group-hover:bg-red-700 group-hover:text-white transition-colors">
+              <Flame className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-red-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Report Fire
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
-                Log suppression run
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
+                Log suppression
               </span>
             </div>
           </button>
 
-          {/* 2. Log EMS Call */}
           <button
             onClick={() =>
               handleStationAction(
@@ -212,22 +263,21 @@ export default function QuickActionsPanel({
                 (stId) => `/bfp/ems/${stId}`
               )
             }
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-emerald-600 bg-white hover:bg-emerald-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-emerald-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <Ambulance className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+              <Ambulance className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-emerald-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Log EMS Call
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
-                Ambulance dispatch
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
+                Ambulance run
               </span>
             </div>
           </button>
 
-          {/* 3. Add Personnel */}
           <button
             onClick={() =>
               handleStationAction(
@@ -237,22 +287,21 @@ export default function QuickActionsPanel({
                 (stId) => `/stations/${stId}/personnel`
               )
             }
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-blue-600 bg-white hover:bg-blue-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-blue-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <UserPlus className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover:bg-blue-700 group-hover:text-white transition-colors">
+              <UserPlus className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-blue-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Add Personnel
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
-                Update duty roster
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
+                Duty roster
               </span>
             </div>
           </button>
 
-          {/* 4. Manage Fleet */}
           <button
             onClick={() =>
               handleStationAction(
@@ -262,40 +311,38 @@ export default function QuickActionsPanel({
                 (stId) => `/stations/${stId}/equipment`
               )
             }
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-amber-600 bg-white hover:bg-amber-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-amber-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <Truck className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 group-hover:bg-amber-700 group-hover:text-white transition-colors">
+              <Truck className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-amber-800 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Manage Fleet
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
-                Trucks &amp; Ambulances
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
+                Apparatus
               </span>
             </div>
           </button>
 
-          {/* 5. Export Matrix */}
           <Link
             href="/administrative-updates"
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-emerald-600 bg-white hover:bg-emerald-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-emerald-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <FileSpreadsheet className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+              <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-emerald-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Export Matrix
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
-                PDF / Excel reports
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
+                PDF / Excel
               </span>
             </div>
           </Link>
 
-          {/* 6. Duty Schedule */}
           <button
             onClick={() =>
               handleStationAction(
@@ -305,33 +352,35 @@ export default function QuickActionsPanel({
                 (stId) => `/stations/${stId}/personnel/schedule`
               )
             }
-            className="p-3.5 rounded-xl border border-zinc-200 hover:border-red-600 bg-white hover:bg-red-50/40 text-left transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
+            className="px-3.5 py-3 rounded-lg border border-zinc-200 hover:border-red-600 hover:shadow-md hover:-translate-y-1 bg-white transition-all duration-200 group flex items-center gap-3 active:scale-[0.98]"
           >
-            <div className="w-9 h-9 rounded-xl bg-red-100 text-red-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-              <CalendarDays className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-lg bg-red-100 text-red-700 flex items-center justify-center shrink-0 group-hover:bg-red-700 group-hover:text-white transition-colors">
+              <CalendarDays className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-black text-xs text-black block group-hover:text-red-700 leading-tight">
+            <div className="min-w-0">
+              <span className="font-semibold text-sm text-zinc-900 block group-hover:text-zinc-900 leading-tight truncate">
                 Duty Schedule
               </span>
-              <span className="text-[10px] text-zinc-400 block mt-0.5 leading-tight">
-                Daily &amp; Weekly shifts
+              <span className="text-xs text-zinc-500 block leading-tight truncate">
+                Daily &amp; Weekly
               </span>
             </div>
           </button>
         </div>
       )}
+        </div>
+      </div>
 
       {/* Station Selector Modal — kept for future admin use */}
       {stationPickerAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
-          <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-zinc-200 overflow-hidden animate-fadeIn">
-            <div className="p-5 bg-gradient-to-r from-red-600 to-red-700 text-white flex items-start justify-between">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="relative w-full max-w-lg bg-white rounded-lg shadow-xl border border-zinc-200 overflow-hidden animate-fadeIn">
+            <div className="p-5 bg-red-700 text-white flex items-start justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-red-200 block">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-red-200 block">
                   Quick Action
                 </span>
-                <h3 className="text-lg font-black tracking-tight text-white">
+                <h3 className="text-base font-bold tracking-tight text-white">
                   {stationPickerAction.title}
                 </h3>
                 <p className="text-xs text-red-100 mt-0.5">
@@ -340,17 +389,17 @@ export default function QuickActionsPanel({
               </div>
               <button
                 onClick={() => setStationPickerAction(null)}
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-4 sm:p-5 max-h-[60vh] overflow-y-auto space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block px-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block px-1">
                 Select Destination Fire Station
               </span>
-              <div className="space-y-1.5">
+              <div className="divide-y divide-zinc-100 border border-zinc-200 rounded-md overflow-hidden">
                 {stations.map((st) => (
                   <button
                     key={st.id}
@@ -359,22 +408,22 @@ export default function QuickActionsPanel({
                       setStationPickerAction(null);
                       router.push(dest);
                     }}
-                    className="w-full p-3 rounded-xl border border-zinc-200 hover:border-red-600 hover:bg-red-50/30 text-left transition-all flex items-center justify-between group"
+                    className="w-full p-3 hover:bg-red-50/40 text-left transition-colors flex items-center justify-between group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-zinc-100 group-hover:bg-red-100 text-zinc-600 group-hover:text-red-700 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-md bg-zinc-100 group-hover:bg-red-100 text-zinc-600 group-hover:text-red-700 flex items-center justify-center shrink-0">
                         <Building2 className="w-4 h-4" />
                       </div>
                       <div>
-                        <span className="font-bold text-xs text-black block leading-tight">
+                        <span className="font-semibold text-xs text-zinc-900 block leading-tight">
                           {st.stationName}
                         </span>
-                        <span className="text-[10px] text-zinc-500 block">
+                        <span className="text-[11px] text-zinc-500 block">
                           {st.district}
                         </span>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-red-600 transition-colors" />
                   </button>
                 ))}
               </div>
@@ -383,7 +432,7 @@ export default function QuickActionsPanel({
             <div className="p-3 bg-zinc-50 border-t border-zinc-200 text-right">
               <button
                 onClick={() => setStationPickerAction(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-200 transition-colors"
+                className="px-4 py-1.5 rounded-md text-xs font-semibold text-zinc-600 hover:bg-zinc-200 transition-colors"
               >
                 Cancel
               </button>

@@ -70,7 +70,6 @@ export async function verifyStationOwner(stationId: string) {
  */
 function revalidateStationPaths(stationId: string) {
   try {
-    revalidatePath(`/stations/${stationId}`);
     revalidatePath(`/stations/${stationId}/personnel`);
     revalidatePath(`/stations/${stationId}/equipment`);
     revalidatePath(`/bfp/fire-incidents/${stationId}`);
@@ -1190,5 +1189,84 @@ export async function updateDutyScheduleAction(formData: FormData) {
   } catch (err) {
     console.error("updateDutyScheduleAction error:", err);
     return { error: err instanceof Error ? err.message : "Failed to update schedule", success: false };
+  }
+}
+
+/**
+ * Update Administrative Updates matrix fields for the station owner's own station
+ */
+export async function updateAdministrativeUpdatesAction(formData: FormData) {
+  try {
+    const stationId = formData.get("stationId") as string;
+    if (!stationId) {
+      return { error: "Station ID is required.", success: false };
+    }
+
+    const authCheck = await verifyStationOwner(stationId);
+    if (!authCheck.authorized || !authCheck.adminSupabase) {
+      return { error: authCheck.error || "Unauthorized", success: false };
+    }
+
+    const adminSupabase = authCheck.adminSupabase;
+
+    const stationName = ((formData.get("stationName") as string) || "").trim();
+    const district = ((formData.get("district") as string) || "").trim();
+    const marshalName = ((formData.get("marshalName") as string) || "").trim();
+    const marshalRank = ((formData.get("marshalRank") as string) || "").trim();
+    const marshalPosition = ((formData.get("marshalPosition") as string) || "").trim();
+    const personnelMale = Math.max(0, Number(formData.get("personnelMale") || 0));
+    const personnelFemale = Math.max(0, Number(formData.get("personnelFemale") || 0));
+    const firetruckBfp = Math.max(0, Number(formData.get("firetruckBfp") || 0));
+    const firetruckLgu = Math.max(0, Number(formData.get("firetruckLgu") || 0));
+    const ambulanceBfp = Math.max(0, Number(formData.get("ambulanceBfp") || 0));
+    const ambulanceLgu = Math.max(0, Number(formData.get("ambulanceLgu") || 0));
+    const remarks = ((formData.get("remarks") as string) || "").trim();
+
+    if (stationName || district) {
+      const stationUpdates: Record<string, string> = {
+        updated_at: new Date().toISOString(),
+      };
+      if (stationName) stationUpdates.name = stationName;
+      if (district) stationUpdates.district = district;
+      await adminSupabase.from("stations").update(stationUpdates).eq("id", stationId);
+    }
+
+    const payload = {
+      marshalName: marshalName || "Station Commander",
+      marshalRank: marshalRank || "Fire Inspector",
+      marshalPosition: marshalPosition || "Station Commander",
+      personnelMale,
+      personnelFemale,
+      firetruckBfp,
+      firetruckLgu,
+      ambulanceBfp,
+      ambulanceLgu,
+      remarks: remarks || "100% Operational Readiness. 24/7 on Alert.",
+      updatedAt: new Date().toISOString(),
+    };
+
+    const { error: uploadErr } = await adminSupabase.storage
+      .from("incident-files")
+      .upload(
+        `administrative-overrides/${stationId}.json`,
+        Buffer.from(JSON.stringify(payload, null, 2)),
+        {
+          contentType: "application/json",
+          upsert: true,
+        }
+      );
+
+    if (uploadErr) {
+      return { error: `Failed to save administrative updates: ${uploadErr.message}`, success: false };
+    }
+
+    revalidateStationPaths(stationId);
+    return { success: true };
+  } catch (err) {
+    console.error("updateAdministrativeUpdatesAction error:", err);
+    return {
+      error: err instanceof Error ? err.message : "Failed to update administrative record",
+      success: false,
+    };
   }
 }

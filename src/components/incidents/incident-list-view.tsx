@@ -68,12 +68,48 @@ export default function IncidentListView({
   const [deleteTarget, setDeleteTarget] = useState<IncidentRecord | null>(null);
   const [editTarget, setEditTarget] = useState<IncidentRecord | null>(null);
   const [actionError, setActionError] = useState("");
-  const [expandedAttachments, setExpandedAttachments] = useState<Record<string, { tab: 'images' | 'files', subTab?: 'initial_report' | 'progress_report' | 'final_report' }>>({});
+  type ReportCategory =
+    | "spot_report"
+    | "initial_report"
+    | "progress_report"
+    | "final_report"
+    | "mdfi_afor";
+
+  const activeReportCategories: Array<{ id: ReportCategory; label: string }> = [
+    { id: "spot_report", label: "Spot Report" },
+    { id: "initial_report", label: "Initial Report" },
+    { id: "progress_report", label: "Progress Report" },
+    { id: "final_report", label: "Final Report" },
+    { id: "mdfi_afor", label: "MDFI & AFOR" },
+  ];
+
+  const getCategoryLabel = (cat?: string) => {
+    switch (cat) {
+      case "spot_report":
+        return "Spot Report";
+      case "initial_report":
+        return "Initial Report";
+      case "progress_report":
+        return "Progress Report";
+      case "final_report":
+        return "Final Report";
+      case "mdfi_afor":
+        return "MDFI & AFOR";
+      default:
+        return "Initial Report";
+    }
+  };
+
+  const defaultCategory: ReportCategory = "spot_report";
+
+  const [expandedAttachments, setExpandedAttachments] = useState<
+    Record<string, { tab: "images" | "files"; subTab?: ReportCategory }>
+  >({});
   const [imageViewer, setImageViewer] = useState<{ incidentId: string; urls: string[]; currentIndex: number } | null>(null);
   const [documentViewer, setDocumentViewer] = useState<{ incidentId: string; urls: string[]; currentIndex: number } | null>(null);
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [selectedDocuments, setSelectedDocuments] = useState<File[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<"initial_report" | "progress_report" | "final_report">("initial_report");
+  const [selectedCategory, setSelectedCategory] = useState<ReportCategory>(defaultCategory);
   const router = useRouter();
 
   // Helper to normalize attachments (handle both old string[] and new object[] formats)
@@ -344,7 +380,7 @@ export default function IncidentListView({
                     >
                       <div className="flex items-center gap-2">
                         <Folder className="w-4 h-4 text-zinc-500" />
-                        <span className="font-bold">Spot Report ({Array.isArray(inc.attachments) ? inc.attachments.length : 0})</span>
+                        <span className="font-bold">Reports ({Array.isArray(inc.attachments) ? inc.attachments.length : 0})</span>
                       </div>
                       {expandedAttachments[inc.id] ? (
                         <ChevronDown className="w-4 h-4" />
@@ -428,11 +464,8 @@ export default function IncidentListView({
 
                         {expandedAttachments[inc.id]?.tab === 'files' && !expandedAttachments[inc.id]?.subTab && (
                           <div className="space-y-2">
-                            {(['initial_report', 'progress_report', 'final_report'] as const).map(category => {
+                            {activeReportCategories.map(({ id: category, label: categoryLabel }) => {
                               const categoryFiles = normalizeAttachments(inc.attachments).filter(a => a.category === category);
-                              const categoryLabel = category === 'initial_report' ? 'Initial Report' 
-                                : category === 'progress_report' ? 'Progress Report' 
-                                : 'Final Report';
 
                               return (
                                 <button
@@ -463,18 +496,16 @@ export default function IncidentListView({
                                 ...expandedAttachments,
                                 [inc.id]: { tab: 'files' }
                               })}
-                              className="text-xs text-zinc-500 hover:text-black flex items-center gap-1"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-zinc-300 hover:border-red-600 hover:bg-red-50/40 text-zinc-800 hover:text-red-700 text-xs font-semibold shadow-xs transition-colors"
                             >
-                              <ChevronLeft className="w-4 h-4" />
-                              <span>Back to Categories</span>
+                              <ChevronLeft className="w-3.5 h-3.5" />
+                              <span>Back</span>
                             </button>
 
                             {(() => {
                               const category = expandedAttachments[inc.id]?.subTab;
                               const categoryFiles = normalizeAttachments(inc.attachments).filter(a => a.category === category);
-                              const categoryLabel = category === 'initial_report' ? 'Initial Report' 
-                                : category === 'progress_report' ? 'Progress Report' 
-                                : 'Final Report';
+                              const categoryLabel = getCategoryLabel(category);
 
                               return (
                                 <div key={category} className="space-y-2">
@@ -585,7 +616,7 @@ export default function IncidentListView({
                   setEditTarget(null);
                   setSelectedImages([]);
                   setSelectedDocuments([]);
-                  setSelectedCategory("initial_report");
+                  setSelectedCategory(defaultCategory);
                 }}
                 className="p-1.5 rounded-lg text-zinc-400 hover:text-black hover:bg-zinc-100"
               >
@@ -616,7 +647,7 @@ export default function IncidentListView({
                   setEditTarget(null);
                   setSelectedImages([]);
                   setSelectedDocuments([]);
-                  setSelectedCategory("initial_report");
+                  setSelectedCategory(defaultCategory);
                   router.refresh();
                 }
               }}
@@ -758,12 +789,14 @@ export default function IncidentListView({
                     <select
                       name="document_category"
                       value={selectedCategory}
-                      onChange={(e) => setSelectedCategory(e.target.value as any)}
+                      onChange={(e) => setSelectedCategory(e.target.value as ReportCategory)}
                       className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-black text-xs font-medium focus:outline-none focus:border-blue-600 bg-white"
                     >
-                      <option value="initial_report">Initial Report</option>
-                      <option value="progress_report">Progress Report</option>
-                      <option value="final_report">Final Report</option>
+                      {activeReportCategories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -777,7 +810,7 @@ export default function IncidentListView({
                     setEditTarget(null);
                     setSelectedImages([]);
                     setSelectedDocuments([]);
-                    setSelectedCategory("initial_report");
+                    setSelectedCategory(defaultCategory);
                   }}
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-zinc-200 text-zinc-600 font-bold hover:bg-zinc-50 active:bg-zinc-100 flex items-center justify-center min-h-[44px] touch-manipulation"
                 >

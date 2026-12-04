@@ -10,10 +10,7 @@ import {
   Paperclip,
   Clock,
   ArrowRight,
-  Filter,
   Radio,
-  FileText,
-  ShieldAlert,
 } from "lucide-react";
 import type { ActivityItem } from "@/services/dashboard";
 import { formatDistanceToNow, parseISO } from "date-fns";
@@ -50,13 +47,13 @@ export default function RealTimeActivityFeed({ initialActivities }: Props) {
   const getSeverityBadge = (sev?: string) => {
     switch (sev) {
       case "critical":
-        return "bg-rose-100 text-rose-800 border-rose-300";
+        return "bg-rose-50 text-rose-700 border-rose-200";
       case "high":
-        return "bg-red-100 text-red-800 border-red-300";
+        return "bg-red-50 text-red-700 border-red-200";
       case "medium":
-        return "bg-amber-100 text-amber-800 border-amber-300";
+        return "bg-amber-50 text-amber-800 border-amber-200";
       case "low":
-        return "bg-blue-100 text-blue-800 border-blue-300";
+        return "bg-blue-50 text-blue-700 border-blue-200";
       default:
         return "bg-zinc-100 text-zinc-700 border-zinc-200";
     }
@@ -80,28 +77,25 @@ export default function RealTimeActivityFeed({ initialActivities }: Props) {
   };
 
   return (
-    <div className="rounded-2xl bg-white border border-zinc-200/90 shadow-sm p-4 sm:p-6 space-y-4">
-      {/* Header with Live Indicator & Filter Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600" />
-          </div>
+    <section className="rounded-lg bg-white border border-zinc-200 shadow-xs overflow-hidden">
+      {/* Header with Filter Tabs */}
+      <div className="p-4 sm:p-5 border-b border-zinc-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="h-2 w-2 rounded-full bg-red-600 shrink-0" />
           <div>
-            <h2 className="text-base sm:text-lg font-black text-black tracking-tight">
+            <h2 className="text-sm sm:text-base font-bold text-zinc-900 tracking-tight">
               Real-Time Activity Feed
             </h2>
-            <p className="text-[11px] sm:text-xs text-zinc-500">
-              Live operational dispatches, reports, file uploads, and roster changes.
+            <p className="text-xs text-zinc-500">
+              Recent dispatches, reports, file uploads, and roster updates.
             </p>
           </div>
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-md overflow-x-auto">
           {[
-            { id: "all", label: "All Feed" },
+            { id: "all", label: "All" },
             { id: "fire", label: "Fires" },
             { id: "ems", label: "EMS" },
             { id: "fleet_roster", label: "Fleet & Staff" },
@@ -110,11 +104,10 @@ export default function RealTimeActivityFeed({ initialActivities }: Props) {
             <button
               key={tab.id}
               onClick={() => setFilterType(tab.id as any)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                filterType === tab.id
-                  ? "bg-red-600 text-white shadow-xs"
-                  : "bg-zinc-100 text-zinc-600 hover:text-black hover:bg-zinc-200/70"
-              }`}
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors shrink-0 ${filterType === tab.id
+                ? "bg-white text-zinc-900 shadow-xs"
+                : "text-zinc-600 hover:text-zinc-900"
+                }`}
             >
               {tab.label}
             </button>
@@ -123,15 +116,15 @@ export default function RealTimeActivityFeed({ initialActivities }: Props) {
       </div>
 
       {/* Activity Timeline List */}
-      <div className="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+      <div className="divide-y divide-zinc-100 max-h-[460px] overflow-y-auto">
         {filteredActivities.length === 0 ? (
-          <div className="p-8 text-center bg-zinc-50 border border-dashed border-zinc-200 rounded-xl space-y-2">
-            <Radio className="w-6 h-6 text-zinc-400 mx-auto animate-pulse" />
-            <p className="text-xs font-bold text-zinc-600">
+          <div className="p-10 text-center space-y-1.5">
+            <Radio className="w-5 h-5 text-zinc-400 mx-auto" />
+            <p className="text-xs font-semibold text-zinc-700">
               No recent activities found for this filter
             </p>
-            <p className="text-[11px] text-zinc-400">
-              New incidents and status changes will appear here live.
+            <p className="text-xs text-zinc-400">
+              New incidents and status changes will appear here.
             </p>
           </div>
         ) : (
@@ -139,21 +132,21 @@ export default function RealTimeActivityFeed({ initialActivities }: Props) {
             <Link
               key={act.id}
               href={act.href}
-              className="p-3 sm:p-3.5 rounded-xl border border-zinc-200/80 hover:border-red-600 bg-white hover:bg-red-50/20 transition-all flex items-start justify-between gap-3 group"
+              className="px-4 sm:px-5 py-3.5 hover:bg-zinc-50/80 transition-colors flex items-start justify-between gap-3 group"
             >
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform shadow-xs">
+                <div className="w-8 h-8 rounded-md bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0 mt-0.5">
                   {getIcon(act.type)}
                 </div>
 
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-xs text-black group-hover:text-red-700 transition-colors leading-tight">
+                    <span className="font-semibold text-xs text-zinc-900 group-hover:text-red-700 transition-colors leading-tight">
                       {act.title}
                     </span>
                     {act.severity && (
                       <span
-                        className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded border ${getSeverityBadge(
+                        className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border ${getSeverityBadge(
                           act.severity
                         )}`}
                       >
@@ -161,18 +154,18 @@ export default function RealTimeActivityFeed({ initialActivities }: Props) {
                       </span>
                     )}
                     {act.status && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-zinc-100 text-zinc-600 border border-zinc-200 uppercase">
+                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200 uppercase">
                         {act.status}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-[11px] text-zinc-600 line-clamp-1 leading-snug">
+                  <p className="text-xs text-zinc-600 line-clamp-1 leading-snug">
                     {act.description}
                   </p>
 
-                  <div className="flex items-center gap-2 text-[10px] text-zinc-400 pt-0.5 flex-wrap">
-                    <span className="font-semibold text-zinc-700">
+                  <div className="flex items-center gap-2 text-[11px] text-zinc-400 pt-0.5 flex-wrap">
+                    <span className="font-medium text-zinc-700">
                       {act.stationName}
                     </span>
                     <span>•</span>
@@ -183,7 +176,7 @@ export default function RealTimeActivityFeed({ initialActivities }: Props) {
                     {act.attachmentCount && act.attachmentCount > 0 ? (
                       <>
                         <span>•</span>
-                        <div className="flex items-center gap-1 text-purple-700 font-semibold">
+                        <div className="flex items-center gap-1 text-purple-700 font-medium">
                           <Paperclip className="w-3 h-3" />
                           <span>{act.attachmentCount} file(s)</span>
                         </div>
@@ -193,26 +186,25 @@ export default function RealTimeActivityFeed({ initialActivities }: Props) {
                 </div>
               </div>
 
-              <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all shrink-0 mt-2" />
+              <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-red-600 transition-colors shrink-0 mt-2" />
             </Link>
           ))
         )}
       </div>
 
       {/* Footer link to view full BFP Operations */}
-      <div className="pt-2 border-t border-zinc-100 flex items-center justify-between text-xs">
-        <span className="text-[11px] text-zinc-400">
+      <div className="px-4 sm:px-5 py-3 bg-zinc-50/70 border-t border-zinc-200/80 flex items-center justify-between text-xs">
+        <span className="text-zinc-500">
           Showing latest {filteredActivities.length} operational logs
         </span>
         <Link
           href="/bfp"
-          className="text-red-600 hover:text-red-700 font-bold text-[11px] flex items-center gap-1"
+          className="text-red-700 hover:text-red-800 font-semibold flex items-center gap-1"
         >
-          <span>All Operations Center</span>
-          <ArrowRight className="w-3 h-3" />
+          <span>All Operations</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
-    </div>
+    </section>
   );
 }
-

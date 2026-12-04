@@ -21,21 +21,21 @@ export default function DashboardCardsView({
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
 
   return (
-    <div className="space-y-4">
+    <section className="space-y-3">
       {/* Header bar with View Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-zinc-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-zinc-200/80">
         <div>
-          <h2 className="text-base sm:text-lg font-black text-zinc-900 tracking-tight">
+          <h2 className="text-sm font-bold text-zinc-900 tracking-tight">
             Command Center Modules
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
-            Quick access to station directories and BFP operational modules.
+            Station directories and BFP operational modules.
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-          <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider hidden md:inline">
-            Layout:
+          <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider hidden md:inline">
+            View:
           </span>
           <ViewToggle mode={viewMode} onChange={setViewMode} />
         </div>
@@ -43,33 +43,35 @@ export default function DashboardCardsView({
 
       {/* GRID VIEW */}
       {viewMode === "grid" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 animate-fadeIn">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fadeIn">
           {/* STATIONS Card */}
           <Link
             href="/stations"
-            className="group p-5 sm:p-7 rounded-2xl bg-white border-2 border-zinc-200 hover:border-red-600 transition-all shadow-sm hover:shadow-xl flex flex-col justify-between"
+            className="group p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 hover:border-red-600 transition-colors shadow-xs flex flex-col justify-between gap-4"
           >
-            <div>
-              <div className="flex items-start justify-between mb-4 sm:mb-6">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-colors red-glow shrink-0">
-                  <Building2 className="w-6 h-6 sm:w-7 sm:h-7" />
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-md bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 group-hover:bg-red-700 group-hover:text-white transition-colors shrink-0">
+                    <Building2 className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm sm:text-base font-bold text-zinc-900 group-hover:text-red-700 transition-colors">
+                    Stations Directory
+                  </h3>
                 </div>
-                <ArrowRight className="w-5 h-5 text-zinc-300 group-hover:text-red-600 group-hover:translate-x-1 transition-all mt-2" />
+                <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-red-600 transition-colors shrink-0" />
               </div>
 
-              <h3 className="text-xl sm:text-2xl font-black text-black mb-2 group-hover:text-red-700 transition-colors">
-                Stations
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-4">
-                View all registered fire stations across Surigao del Norte. Access each station&apos;s personnel roster and available equipment &amp; services.
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                View registered fire stations across Surigao del Norte. Access station personnel rosters and available equipment &amp; services.
               </p>
             </div>
 
-            <div className="flex items-center gap-4 pt-3 sm:pt-4 border-t border-zinc-100 flex-wrap text-xs text-zinc-500">
+            <div className="flex items-center gap-4 pt-3 border-t border-zinc-100 flex-wrap text-xs text-zinc-500">
               <div className="flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-red-600" />
                 <span>
-                  <strong className="text-black">{stationsCount}</strong> Stations
+                  <strong className="font-semibold text-zinc-900 tabular-nums">{stationsCount}</strong> Stations
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -82,28 +84,30 @@ export default function DashboardCardsView({
           {/* BFP OPERATIONS Card */}
           <Link
             href="/bfp"
-            className="group p-5 sm:p-7 rounded-2xl bg-white border-2 border-zinc-200 hover:border-red-600 transition-all shadow-sm hover:shadow-xl flex flex-col justify-between"
+            className="group p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 hover:border-red-600 transition-colors shadow-xs flex flex-col justify-between gap-4"
           >
-            <div>
-              <div className="flex items-start justify-between mb-4 sm:mb-6">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-colors red-glow shrink-0">
-                  <Logo size="md" />
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-md bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 group-hover:bg-red-700 group-hover:text-white transition-colors shrink-0">
+                    <Logo size="sm" />
+                  </div>
+                  <h3 className="text-sm sm:text-base font-bold text-zinc-900 group-hover:text-red-700 transition-colors">
+                    BFP Operations
+                  </h3>
                 </div>
-                <ArrowRight className="w-5 h-5 text-zinc-300 group-hover:text-red-600 group-hover:translate-x-1 transition-all mt-2" />
+                <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-red-600 transition-colors shrink-0" />
               </div>
 
-              <h3 className="text-xl sm:text-2xl font-black text-black mb-2 group-hover:text-red-700 transition-colors">
-                BFP Operations
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-4">
-                Bureau of Fire Protection operational modules. Access RTR rescue operations, fire incident reports, and emergency medical services.
+              <p className="text-xs text-zinc-600 leading-relaxed">
+                Bureau of Fire Protection operational modules. Access Special Operations rescue teams, fire incident reports, and emergency medical services.
               </p>
             </div>
 
-            <div className="flex items-center gap-4 pt-3 sm:pt-4 border-t border-zinc-100 flex-wrap text-xs text-zinc-500">
+            <div className="flex items-center gap-4 pt-3 border-t border-zinc-100 flex-wrap text-xs text-zinc-500">
               <div className="flex items-center gap-1.5">
                 <LifeBuoy className="w-3.5 h-3.5 text-red-600" />
-                <span>RTR</span>
+                <span>Special Operations</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
@@ -120,38 +124,38 @@ export default function DashboardCardsView({
 
       {/* LIST VIEW */}
       {viewMode === "list" && (
-        <div className="space-y-3 animate-fadeIn">
+        <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-lg bg-white shadow-xs overflow-hidden animate-fadeIn">
           {/* Stations List Item */}
           <Link
             href="/stations"
-            className="group p-4 sm:p-5 rounded-2xl bg-white border-2 border-zinc-200 hover:border-red-600 active:bg-zinc-50 transition-all shadow-sm hover:shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4 touch-manipulation"
+            className="group p-4 hover:bg-zinc-50/80 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3 touch-manipulation"
           >
-            <div className="flex items-start gap-4 flex-1">
-              <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-colors red-glow shrink-0 mt-0.5">
-                <Building2 className="w-6 h-6" />
+            <div className="flex items-start gap-3 flex-1">
+              <div className="w-9 h-9 rounded-md bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 group-hover:bg-red-700 group-hover:text-white transition-colors shrink-0 mt-0.5">
+                <Building2 className="w-4 h-4" />
               </div>
-              <div className="space-y-1 flex-1">
+              <div className="space-y-0.5 flex-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black text-zinc-900 group-hover:text-red-700 transition-colors">
+                  <h3 className="text-sm font-bold text-zinc-900 group-hover:text-red-700 transition-colors">
                     Stations Directory
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 text-zinc-700">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-zinc-100 text-zinc-700 tabular-nums">
                     {stationsCount} Active Units
                   </span>
                 </div>
                 <p className="text-xs text-zinc-600 leading-relaxed max-w-2xl">
-                  View all registered fire stations across Surigao del Norte. Access each station&apos;s personnel roster and available equipment &amp; services.
+                  View registered fire stations across Surigao del Norte. Access station personnel rosters and available equipment &amp; services.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-zinc-100 shrink-0">
-              <span className="text-xs text-zinc-400 font-semibold md:hidden">
-                Rosters & Fleet
+            <div className="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-zinc-100 shrink-0">
+              <span className="text-xs text-zinc-400 font-medium md:hidden">
+                Rosters &amp; Fleet
               </span>
-              <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 group-hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm shrink-0">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-700 group-hover:bg-red-800 text-white font-semibold text-xs uppercase tracking-wider transition-colors shrink-0">
                 <span>View Stations</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
           </Link>
@@ -159,40 +163,39 @@ export default function DashboardCardsView({
           {/* BFP Operations List Item */}
           <Link
             href="/bfp"
-            className="group p-4 sm:p-5 rounded-2xl bg-white border-2 border-zinc-200 hover:border-red-600 active:bg-zinc-50 transition-all shadow-sm hover:shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4 touch-manipulation"
+            className="group p-4 hover:bg-zinc-50/80 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3 touch-manipulation"
           >
-            <div className="flex items-start gap-4 flex-1">
-              <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-colors red-glow shrink-0 mt-0.5">
+            <div className="flex items-start gap-3 flex-1">
+              <div className="w-9 h-9 rounded-md bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 group-hover:bg-red-700 group-hover:text-white transition-colors shrink-0 mt-0.5">
                 <Logo size="sm" />
               </div>
-              <div className="space-y-1 flex-1">
+              <div className="space-y-0.5 flex-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black text-zinc-900 group-hover:text-red-700 transition-colors">
+                  <h3 className="text-sm font-bold text-zinc-900 group-hover:text-red-700 transition-colors">
                     BFP Operations
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">
-                    RTR • Fires • EMS
+                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-red-50 text-red-700 border border-red-200">
+                    Special Operations • Fires • EMS
                   </span>
                 </div>
                 <p className="text-xs text-zinc-600 leading-relaxed max-w-2xl">
-                  Bureau of Fire Protection operational modules. Access RTR rescue operations, fire incident reports, and emergency medical services.
+                  Bureau of Fire Protection operational modules. Access Special Operations rescue teams, fire incident reports, and emergency medical services.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-zinc-100 shrink-0">
-              <span className="text-xs text-zinc-400 font-semibold md:hidden">
+            <div className="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-zinc-100 shrink-0">
+              <span className="text-xs text-zinc-400 font-medium md:hidden">
                 Tactical Modules
               </span>
-              <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 group-hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm shrink-0">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-700 group-hover:bg-red-800 text-white font-semibold text-xs uppercase tracking-wider transition-colors shrink-0">
                 <span>Open Operations</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
           </Link>
         </div>
       )}
-    </div>
+    </section>
   );
 }
-
