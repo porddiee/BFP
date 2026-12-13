@@ -3,7 +3,7 @@ import { getFireIncidents } from "@/services/reports";
 import { getCurrentProfile } from "@/services/auth";
 import Link from "next/link";
 import { ArrowLeft, Flame, AlertTriangle, CheckCircle2, Clock, MapPin, Truck, ShieldAlert, Lock } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import AddFireIncidentModal from "@/components/incidents/add-fire-incident-modal";
 import IncidentListView from "@/components/incidents/incident-list-view";
 import { RotatingSeal } from "@/components/layout/rotating-seal";
@@ -37,6 +37,10 @@ export default async function StationFireIncidentsPage({
     } catch (e) {
       console.error("Error verifying station ownership:", e);
     }
+  }
+
+  if (!isAdmin && !isOwner) {
+    redirect("/stations");
   }
 
   let dbIncidents: any[] = [];

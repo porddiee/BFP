@@ -77,6 +77,11 @@ export default function AddEquipmentModal({ stationId }: Props) {
                   type="text"
                   name="name"
                   required
+                  autoCapitalize="sentences"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                  }}
                   placeholder="e.g. Major Pumper Engine 102"
                   className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 min-h-[42px]"
                 />

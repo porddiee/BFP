@@ -44,7 +44,7 @@ export default function LoginForm() {
             required
             autoComplete="email"
             className="w-full pl-9 pr-3.5 py-2.5 rounded-md bg-white border border-zinc-300 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-colors text-xs sm:text-sm font-medium min-h-[40px]"
-            placeholder="officer.name@bfp.gov.ph"
+            placeholder="e.g. station@gmail.com or officer@bfp.gov.ph"
           />
         </div>
       </div>

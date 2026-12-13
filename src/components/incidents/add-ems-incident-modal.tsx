@@ -91,6 +91,11 @@ export default function AddEMSIncidentModal({ stationId }: Props) {
                   type="text"
                   name="incident_type"
                   required
+                  autoCapitalize="sentences"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                  }}
                   placeholder="e.g. Vehicular Accident Trauma, Cardiac Arrest, Respiratory Emergency"
                   className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 min-h-[42px]"
                 />
@@ -102,6 +107,11 @@ export default function AddEMSIncidentModal({ stationId }: Props) {
                   type="text"
                   name="location"
                   required
+                  autoCapitalize="sentences"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                  }}
                   placeholder="e.g. National Highway, Km 4, Barangay Luna"
                   className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 min-h-[42px]"
                 />
@@ -126,6 +136,11 @@ export default function AddEMSIncidentModal({ stationId }: Props) {
                     type="text"
                     name="hospital"
                     defaultValue="Caraga Regional Hospital"
+                    autoCapitalize="sentences"
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                    }}
                     placeholder="e.g. Surigao Medical Center"
                     className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 min-h-[42px]"
                   />
@@ -137,6 +152,11 @@ export default function AddEMSIncidentModal({ stationId }: Props) {
                 <textarea
                   name="description"
                   rows={3}
+                  autoCapitalize="sentences"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                  }}
                   placeholder="Patient demographics, initial vitals, CPR, oxygen delivery, neck collar, splinting..."
                   className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 resize-none"
                 />

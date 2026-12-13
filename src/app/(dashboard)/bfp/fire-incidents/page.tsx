@@ -12,6 +12,7 @@ export default async function BFPFireIncidentsStationsPage() {
     if (userStation) {
       redirect(`/bfp/fire-incidents/${userStation.id}`);
     }
+    redirect("/stations");
   }
 
   let stations: any[] = [];

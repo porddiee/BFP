@@ -12,6 +12,7 @@ export default async function BFPRTRStationsPage() {
     if (userStation) {
       redirect(`/bfp/rtr/${userStation.id}`);
     }
+    redirect("/stations");
   }
 
   let stations: any[] = [];

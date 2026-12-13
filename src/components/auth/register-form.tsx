@@ -7,8 +7,13 @@ import { Mail, Phone, Lock, Eye, EyeOff, Loader2, AlertCircle, ShieldAlert, Buil
 export default function RegisterForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [station, setStation] = useState("");
+  const [province, setProvince] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const capitalizeFirstLetter = (val: string) =>
+    val.length > 0 ? val.charAt(0).toUpperCase() + val.slice(1) : val;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,6 +46,9 @@ export default function RegisterForm() {
               name="first_name"
               type="text"
               required
+              value={station}
+              onChange={(e) => setStation(capitalizeFirstLetter(e.target.value))}
+              autoCapitalize="sentences"
               className="w-full pl-9 pr-3 py-2.5 rounded-md bg-white border border-zinc-300 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-colors text-xs sm:text-sm font-medium min-h-[40px]"
               placeholder="e.g. Surigao City Fire Station"
             />
@@ -60,6 +68,9 @@ export default function RegisterForm() {
               name="last_name"
               type="text"
               required
+              value={province}
+              onChange={(e) => setProvince(capitalizeFirstLetter(e.target.value))}
+              autoCapitalize="sentences"
               className="w-full pl-9 pr-3 py-2.5 rounded-md bg-white border border-zinc-300 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-colors text-xs sm:text-sm font-medium min-h-[40px]"
               placeholder="e.g. Surigao del Norte"
             />
@@ -70,7 +81,7 @@ export default function RegisterForm() {
       {/* Email Address */}
       <div>
         <label htmlFor="email" className="block text-[11px] font-semibold text-zinc-700 uppercase tracking-wider mb-1.5">
-          Official Email Address
+          Email Address
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
@@ -83,7 +94,7 @@ export default function RegisterForm() {
             required
             autoComplete="email"
             className="w-full pl-9 pr-3.5 py-2.5 rounded-md bg-white border border-zinc-300 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-colors text-xs sm:text-sm font-medium min-h-[40px]"
-            placeholder="juan.delacruz@bfp.gov.ph"
+            placeholder="e.g. station@gmail.com or name@bfp.gov.ph"
           />
         </div>
       </div>

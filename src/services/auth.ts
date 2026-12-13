@@ -11,12 +11,15 @@ export async function signUp(email: string, password: string, profileData: {
   last_name: string;
   contact_number: string;
 }) {
-  const supabase = await createClient();
+  const normalizedEmail = email.trim().toLowerCase();
+  const adminSupabase = createAdminClient();
 
-  // Create user in Supabase Auth
-  const { data: authData, error: authError } = await supabase.auth.signUp({
-    email,
+  // Create user directly via Admin API with email_confirm: true so any email provider
+  // (Gmail, Yahoo, Outlook, bfp.gov.ph, etc.) works without SMTP rate-limit failures.
+  const { data: authData, error: authError } = await adminSupabase.auth.admin.createUser({
+    email: normalizedEmail,
     password,
+    email_confirm: true,
   });
 
   if (authError) {
@@ -27,13 +30,12 @@ export async function signUp(email: string, password: string, profileData: {
     throw new Error("User creation failed");
   }
 
-  // Create profile in database
-  const adminSupabase = createAdminClient();
+  // Create profile in database with pending approval status
   const { error: profileError } = await adminSupabase.from("profiles").insert({
     user_id: authData.user.id,
     first_name: profileData.first_name,
     last_name: profileData.last_name,
-    email,
+    email: normalizedEmail,
     contact_number: profileData.contact_number,
     role: "station_user" as UserRole,
     approval_status: "pending" as ApprovalStatus,
@@ -44,11 +46,6 @@ export async function signUp(email: string, password: string, profileData: {
     await adminSupabase.auth.admin.deleteUser(authData.user.id);
     throw new Error(`Profile creation failed: ${profileError.message}`);
   }
-
-  // Auto-confirm user email in Supabase Auth so they can log in once approved
-  await adminSupabase.auth.admin.updateUserById(authData.user.id, {
-    email_confirm: true,
-  });
 
   return { user: authData.user, profile: null };
 }

@@ -88,6 +88,11 @@ export default function AddPersonnelModal({ stationId }: Props) {
                     type="text"
                     name="first_name"
                     required
+                    autoCapitalize="sentences"
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                    }}
                     placeholder="e.g. Juan"
                     className="w-full px-3.5 py-3 rounded-xl border border-zinc-200 text-black text-sm font-medium placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600 bg-white transition-all min-h-[46px]"
                   />
@@ -100,6 +105,11 @@ export default function AddPersonnelModal({ stationId }: Props) {
                     type="text"
                     name="last_name"
                     required
+                    autoCapitalize="sentences"
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                    }}
                     placeholder="e.g. Dela Cruz"
                     className="w-full px-3.5 py-3 rounded-xl border border-zinc-200 text-black text-sm font-medium placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600 bg-white transition-all min-h-[46px]"
                   />
@@ -137,6 +147,11 @@ export default function AddPersonnelModal({ stationId }: Props) {
                     type="text"
                     name="position"
                     defaultValue="Lead Nozzleman / Rescuer"
+                    autoCapitalize="sentences"
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                    }}
                     placeholder="e.g. Lead Nozzleman, Pump Operator, EMT"
                     className="w-full px-3.5 py-3 rounded-xl border border-zinc-200 text-black text-sm font-medium placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600 bg-white transition-all min-h-[46px]"
                   />

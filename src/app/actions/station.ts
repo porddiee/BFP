@@ -119,14 +119,6 @@ export async function createMyStationAction(formData: FormData) {
       approval_status: "approved",
     });
 
-    await addStationMember({
-      profile_id: profile.id,
-      station_id: station.id,
-      position: "Station Commander",
-      rank: "Senior Inspector",
-      is_active: true,
-    });
-
     revalidateStationPaths(station.id);
     return { success: true, stationId: station.id };
   } catch (error) {
@@ -191,22 +183,11 @@ export async function addStationPersonnelAction(formData: FormData) {
         contact_number: contactNumber || null,
       }).eq("id", profileId);
     } else {
-      // Create auth user
-      const { data: authData, error: authErr } = await adminSupabase.auth.admin.createUser({
-        email,
-        password: `Bfp${Math.random().toString(36).slice(-8)}!A1`,
-        email_confirm: true,
-      });
-
-      if (authErr) {
-        return { error: `Failed to create auth identity: ${authErr.message}`, success: false };
-      }
-
-      // Create profile
+      // Create contact-only profile (personnel do not need Supabase Auth login accounts)
       const { data: newProfile, error: profErr } = await adminSupabase
         .from("profiles")
         .insert({
-          user_id: authData.user.id,
+          user_id: null,
           first_name: firstName,
           last_name: lastName,
           email,
@@ -218,6 +199,13 @@ export async function addStationPersonnelAction(formData: FormData) {
         .single();
 
       if (profErr) {
+        if (profErr.code === "23502" || profErr.message?.includes("user_id")) {
+          return {
+            error:
+              "Database requires profiles.user_id to be nullable for contact-only personnel. Run: ALTER TABLE profiles ALTER COLUMN user_id DROP NOT NULL;",
+            success: false,
+          };
+        }
         return { error: `Failed to create profile: ${profErr.message}`, success: false };
       }
 

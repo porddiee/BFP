@@ -38,11 +38,26 @@ export async function getStationById(id: string): Promise<Station | null> {
 }
 
 /**
- * Get the station that the given profile belongs to
+ * Get the station that the given profile owns or belongs to
  */
 export async function getUserStation(profileId: string): Promise<Station | null> {
   try {
     const supabase = await createClient();
+
+    // 1. Check if this profile owns/created a station directly
+    const { data: ownedStation, error: ownedErr } = await supabase
+      .from("stations")
+      .select("*")
+      .eq("created_by", profileId)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+
+    if (!ownedErr && ownedStation) {
+      return ownedStation as Station;
+    }
+
+    // 2. Fallback: check station_members for legacy/member accounts
     const { data: member, error } = await supabase
       .from("station_members")
       .select("station_id, stations (*)")

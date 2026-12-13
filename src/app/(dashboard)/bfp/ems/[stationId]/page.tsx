@@ -3,7 +3,7 @@ import { getEMSIncidents } from "@/services/reports";
 import { getCurrentProfile } from "@/services/auth";
 import Link from "next/link";
 import { ArrowLeft, Ambulance, Activity, CheckCircle2, Clock, MapPin, ShieldAlert, HeartPulse, User, Lock } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import AddEMSIncidentModal from "@/components/incidents/add-ems-incident-modal";
 import IncidentListView from "@/components/incidents/incident-list-view";
 import { RotatingSeal } from "@/components/layout/rotating-seal";
@@ -37,6 +37,10 @@ export default async function StationEMSDetailPage({
     } catch (e) {
       console.error("Error verifying station ownership:", e);
     }
+  }
+
+  if (!isAdmin && !isOwner) {
+    redirect("/stations");
   }
 
   let dbIncidents: any[] = [];

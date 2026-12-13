@@ -3,7 +3,7 @@ import { getEquipment } from "@/services/equipment";
 import { getCurrentProfile } from "@/services/auth";
 import Link from "next/link";
 import { ArrowLeft, LifeBuoy, Shield, CheckCircle2, Clock, MapPin, Users, Phone, AlertCircle, Anchor, Lock } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import AddEquipmentModal from "@/components/stations/add-equipment-modal";
 import { RotatingSeal } from "@/components/layout/rotating-seal";
 
@@ -36,6 +36,10 @@ export default async function StationRTRDetailPage({
     } catch (e) {
       console.error("Error verifying station ownership:", e);
     }
+  }
+
+  if (!isAdmin && !isOwner) {
+    redirect("/stations");
   }
 
   // Query actual rescue equipment registered to this station

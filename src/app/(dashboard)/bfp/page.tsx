@@ -17,10 +17,10 @@ export default async function BFPCommandPage() {
     }
   }
 
-  // Dynamic links: station users go straight to their station modules, admins go to provincial list
-  const rtrHref = !isAdmin && userStation ? `/bfp/rtr/${userStation.id}` : "/bfp/rtr";
-  const fireHref = !isAdmin && userStation ? `/bfp/fire-incidents/${userStation.id}` : "/bfp/fire-incidents";
-  const emsHref = !isAdmin && userStation ? `/bfp/ems/${userStation.id}` : "/bfp/ems";
+  // Dynamic links: station users go straight to their station modules (or /stations if unregistered), admins go to provincial list
+  const rtrHref = isAdmin ? "/bfp/rtr" : userStation ? `/bfp/rtr/${userStation.id}` : "/stations";
+  const fireHref = isAdmin ? "/bfp/fire-incidents" : userStation ? `/bfp/fire-incidents/${userStation.id}` : "/stations";
+  const emsHref = isAdmin ? "/bfp/ems" : userStation ? `/bfp/ems/${userStation.id}` : "/stations";
 
   return (
     <div className="space-y-6">

@@ -3,7 +3,7 @@ import { getStationMembers } from "@/services/personnel";
 import { getCurrentProfile } from "@/services/auth";
 import Link from "next/link";
 import { ArrowLeft, Users, Shield, Phone, Mail, Clock, CheckCircle2, UserX, Search, Filter, Lock } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import WeeklyDutyDetail from "@/components/stations/weekly-duty-detail";
 import { RotatingSeal } from "@/components/layout/rotating-seal";
 
@@ -55,6 +55,10 @@ export default async function StationPersonnelSchedulePage({
     } catch (e) {
       console.error("Error verifying station ownership:", e);
     }
+  }
+
+  if (!isAdmin && !isOwner) {
+    redirect("/stations");
   }
 
   let members: any[] = [];

@@ -55,7 +55,7 @@ CREATE TYPE ems_incident_status AS ENUM ('active', 'resolved', 'transferred');
 -- Create profiles table (extends Supabase auth.users)
 CREATE TABLE profiles (
   id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_id UUID UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   first_name VARCHAR(100) NOT NULL,
   last_name VARCHAR(100) NOT NULL,
   email VARCHAR(255) NOT NULL,
@@ -497,20 +497,9 @@ CREATE TRIGGER update_ems_incidents_updated_at BEFORE UPDATE ON ems_incidents
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
--- STEP 5: INSERT SAMPLE DATA
+-- STEP 5: SAMPLE DATA (DISABLED FOR CLEAN PRODUCTION SETUP)
 -- ============================================================
-
--- Insert a sample station (approved and active)
-INSERT INTO stations (name, address, contact_number, email, district, is_active, approval_status)
-VALUES (
-  'BFP Surigao City Main Station',
-  'Surigao City, Surigao del Norte',
-  '086-123-4567',
-  'surigao.main@bfp.gov.ph',
-  'Surigao City',
-  true,
-  'approved'
-);
+-- No sample stations are inserted by default.
 
 -- ============================================================
 -- STEP 6: CREATE ADMIN PROFILE

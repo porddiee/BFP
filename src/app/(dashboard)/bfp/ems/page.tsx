@@ -12,6 +12,7 @@ export default async function BFPEMSStationsPage() {
     if (userStation) {
       redirect(`/bfp/ems/${userStation.id}`);
     }
+    redirect("/stations");
   }
 
   let stations: any[] = [];

@@ -91,6 +91,11 @@ export default function AddFireIncidentModal({ stationId }: Props) {
                   type="text"
                   name="incident_type"
                   required
+                  autoCapitalize="sentences"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                  }}
                   placeholder="e.g. Commercial Structure Fire, Residential Fire, Electrical Post"
                   className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 min-h-[42px]"
                 />
@@ -102,6 +107,11 @@ export default function AddFireIncidentModal({ stationId }: Props) {
                   type="text"
                   name="location"
                   required
+                  autoCapitalize="sentences"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                  }}
                   placeholder="e.g. Purok 3, Barangay Washington, Surigao"
                   className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 min-h-[42px]"
                 />
@@ -127,6 +137,11 @@ export default function AddFireIncidentModal({ stationId }: Props) {
                     type="text"
                     name="apparatus"
                     defaultValue="Engine-101"
+                    autoCapitalize="sentences"
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                    }}
                     placeholder="e.g. Engine 101, Tanker 2"
                     className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 min-h-[42px]"
                   />
@@ -138,6 +153,11 @@ export default function AddFireIncidentModal({ stationId }: Props) {
                 <textarea
                   name="description"
                   rows={3}
+                  autoCapitalize="sentences"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v.length > 0) e.target.value = v.charAt(0).toUpperCase() + v.slice(1);
+                  }}
                   placeholder="Details of the fire suppression operation, estimated structural damage, casualties, or cause..."
                   className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-black text-sm sm:text-xs font-medium focus:outline-none focus:border-red-600 resize-none"
                 />

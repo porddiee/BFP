@@ -57,6 +57,12 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+
+  /* Hide native browser password reveal icon (Edge/IE) so custom toggle doesn't show two eyes */
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
 }
 
 /* Custom Tactical Emergency Design Utilities */
