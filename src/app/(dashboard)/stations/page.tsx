@@ -33,17 +33,17 @@ export default async function StationsListPage() {
   return (
     <div className="space-y-6">
       {/* Page Header Banner */}
-      <div className="p-5 sm:p-6 rounded-lg bg-red-700 border border-red-800 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-red-200 text-[11px] font-semibold uppercase tracking-wider">
+      <div className="px-5 py-4 rounded-lg bg-red-700 border border-red-800 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2 text-red-200 text-[10px] font-semibold uppercase tracking-wider">
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
               <span>{isAdmin ? "Provincial Station Directory • Surigao del Norte" : "My Station Command"}</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight break-words">
+            <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight break-words">
               {isAdmin ? "All Fire Stations" : userStation ? userStation.name : "Station Setup"}
             </h1>
-            <p className="text-xs sm:text-sm text-red-100/90 max-w-3xl leading-relaxed">
+            <p className="text-xs text-red-100/90 max-w-2xl leading-snug">
               {isAdmin
                 ? `${stations.length} registered stations across Surigao del Norte. Review active rosters, equipment status, and station commands.`
                 : userStation
@@ -52,11 +52,11 @@ export default async function StationsListPage() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto shrink-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto shrink-0">
             <RotatingSeal />
             {isAdmin && (
-              <div className="px-4 py-2 rounded-md bg-white/10 border border-white/20 text-center shrink-0 w-full sm:w-auto">
-                <span className="block text-lg sm:text-xl font-bold text-white tabular-nums">{stations.length}</span>
+              <div className="px-3.5 py-1.5 rounded-md bg-white/10 border border-white/20 text-center shrink-0 w-full sm:w-auto">
+                <span className="block text-base sm:text-lg font-bold text-white tabular-nums">{stations.length}</span>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-red-100">Stations Active</span>
               </div>
             )}

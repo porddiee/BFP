@@ -6,6 +6,7 @@ import { ArrowLeft, LifeBuoy, Shield, CheckCircle2, Clock, MapPin, Users, Phone,
 import { notFound, redirect } from "next/navigation";
 import AddEquipmentModal from "@/components/stations/add-equipment-modal";
 import { RotatingSeal } from "@/components/layout/rotating-seal";
+import { BackButton } from "@/components/ui/back-button";
 
 export default async function StationRTRDetailPage({
   params,
@@ -51,8 +52,8 @@ export default async function StationRTRDetailPage({
   }
 
   const rescueAssets = dbEquipment.filter((eq) =>
-    eq.type?.toLowerCase().includes("rescue") || 
-    eq.name?.toLowerCase().includes("rescue") || 
+    eq.type?.toLowerCase().includes("rescue") ||
+    eq.name?.toLowerCase().includes("rescue") ||
     eq.name?.toLowerCase().includes("boat") ||
     eq.name?.toLowerCase().includes("hydraulic") ||
     eq.name?.toLowerCase().includes("rope")
@@ -62,13 +63,7 @@ export default async function StationRTRDetailPage({
     <div className="space-y-6">
       {/* Breadcrumb Navigation */}
       <div>
-        <Link
-          href="/bfp"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-white border border-zinc-300 hover:border-red-600 hover:bg-red-50/40 text-zinc-800 hover:text-red-700 text-xs font-semibold shadow-xs transition-colors mb-3 touch-manipulation min-h-[36px]"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
-        </Link>
+        <BackButton href={isAdmin ? "/bfp/rtr" : "/bfp"} className="mb-3" />
 
         {/* Station RTR Header */}
         <div className="p-5 sm:p-6 rounded-lg bg-red-700 border border-red-800 shadow-xs">
@@ -89,21 +84,21 @@ export default async function StationRTRDetailPage({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto shrink-0">
               <RotatingSeal />
               <div className="px-4 py-2 rounded-md bg-white/10 border border-white/20 text-center flex-1 sm:flex-initial">
-              <span className="block text-lg sm:text-xl font-bold text-white tabular-nums">{rescueAssets.length}</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-red-100">Rescue Units</span>
-            </div>
-            {isOwner ? (
-              <AddEquipmentModal stationId={stationId} />
-            ) : isAdmin ? (
-              <div className="px-3.5 py-2 rounded-md bg-white/10 border border-white/20 text-center flex items-center justify-center gap-1.5 text-red-100">
-                <Lock className="w-3.5 h-3.5 shrink-0 text-white" />
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-white">Provincial Oversight (Read-Only)</span>
+                <span className="block text-lg sm:text-xl font-bold text-white tabular-nums">{rescueAssets.length}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-red-100">Rescue Units</span>
               </div>
-            ) : null}
+              {isOwner ? (
+                <AddEquipmentModal stationId={stationId} />
+              ) : isAdmin ? (
+                <div className="px-3.5 py-2 rounded-md bg-white/10 border border-white/20 text-center flex items-center justify-center gap-1.5 text-red-100">
+                  <Lock className="w-3.5 h-3.5 shrink-0 text-white" />
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white">Provincial Oversight (Read-Only)</span>
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
       {/* SECTION 1: Tactical Rescue Assets */}
       <div className="space-y-4">

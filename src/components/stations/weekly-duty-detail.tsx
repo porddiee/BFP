@@ -193,28 +193,28 @@ export default function WeeklyDutyDetail({
   return (
     <div className="p-4 sm:p-6 lg:p-7 rounded-2xl bg-white border-2 border-zinc-200 shadow-sm space-y-6">
       {/* Top Banner & Hub Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-3.5">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-600 text-[10px] font-bold uppercase tracking-wider mb-1.5">
-            <Calendar className="w-3.5 h-3.5 shrink-0" />
+          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-600 text-[10px] font-bold uppercase tracking-wider mb-1">
+            <Calendar className="w-3 h-3 shrink-0" />
             <span>DUTY SCHEDULING HUB • {currentWeekString}</span>
           </div>
-          <h2 className="text-lg sm:text-xl font-black text-zinc-900 tracking-tight">
-            Station Duty Scheduling & Demographics
+          <h2 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight">
+            Station Duty Scheduling &amp; Demographics
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
-            Manage weekly duty schedules (ON DUTY / OFF DUTY), view daily deployed crew, and track gender workforce distribution for {stationName}.
+            Weekly ON/OFF duty matrix and crew demographics for {stationName}.
           </p>
         </div>
 
         {/* View Switcher: Weekly Schedule vs Daily Duty */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-xl border border-zinc-200 shadow-inner">
+          <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200">
             <button
               onClick={() => setActiveTab("weekly")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${
                 activeTab === "weekly"
-                  ? "bg-white text-black shadow-sm font-black"
+                  ? "bg-white text-black shadow-xs font-bold"
                   : "text-zinc-500 hover:text-black"
               }`}
             >
@@ -223,9 +223,9 @@ export default function WeeklyDutyDetail({
             </button>
             <button
               onClick={() => setActiveTab("daily")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${
                 activeTab === "daily"
-                  ? "bg-red-600 text-white shadow-sm font-black"
+                  ? "bg-red-700 text-white shadow-xs font-bold"
                   : "text-zinc-500 hover:text-black"
               }`}
             >
@@ -237,7 +237,7 @@ export default function WeeklyDutyDetail({
           <button
             onClick={() => window.print()}
             title="Print Duty Roster"
-            className="p-2 rounded-xl text-zinc-600 hover:text-black hover:bg-zinc-100 border border-zinc-200 transition-colors"
+            className="p-2 rounded-lg text-zinc-600 hover:text-black hover:bg-zinc-100 border border-zinc-200 transition-colors"
           >
             <Printer className="w-4 h-4" />
           </button>
@@ -248,87 +248,73 @@ export default function WeeklyDutyDetail({
           TAB 1: WEEKLY SHIFT SCHEDULING & DEMOGRAPHICS
       ========================================================================= */}
       {activeTab === "weekly" && (
-        <div className="space-y-6 animate-fadeIn">
-          {/* 3 Prominent Stat Cards: Total, Male, Female */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+        <div className="space-y-4 animate-fadeIn">
+          {/* Compact 3 Stat Cards: Total, Male, Female */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Total Personnel */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-800 text-white shadow-sm flex flex-col justify-between min-h-[140px]">
+            <div className="px-4 py-3 rounded-lg bg-zinc-900 text-white border border-zinc-800 shadow-xs flex items-center justify-between gap-3">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-                    Total Personnel (Week)
+                <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                  Total Personnel (Week)
+                </span>
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="text-2xl font-bold text-white tabular-nums">
+                    {totalWeeklyPersonnel}
                   </span>
-                  <span className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-white">
-                    <Users className="w-4 h-4" />
-                  </span>
-                </div>
-                <div className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                  {totalWeeklyPersonnel}
-                </div>
-                <div className="text-[11px] text-zinc-300 font-medium mt-1">
-                  Enrolled station firefighters & officers
+                  <span className="text-[11px] text-zinc-300">Active 7-Day Matrix</span>
                 </div>
               </div>
-              <div className="pt-3 mt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-bold text-zinc-300 uppercase tracking-wider">
-                <span>Active 7-Day Matrix</span>
-                <span>24/7 Operations</span>
-              </div>
+              <span className="w-8 h-8 rounded-md bg-white/10 flex items-center justify-center text-white shrink-0">
+                <Users className="w-4 h-4" />
+              </span>
             </div>
 
             {/* Male Demographics */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/70 border border-blue-200 shadow-sm flex flex-col justify-between min-h-[140px]">
+            <div className="px-4 py-3 rounded-lg bg-blue-50/70 border border-blue-200 shadow-xs flex items-center justify-between gap-3">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold text-blue-800 uppercase tracking-widest">
-                    Male Force
+                <span className="text-[10px] font-semibold text-blue-800 uppercase tracking-wider block">
+                  Male Force
+                </span>
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="text-2xl font-bold text-blue-950 tabular-nums">
+                    {maleCount}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">
-                    {malePercent}%
+                  <span className="text-[11px] text-blue-700 font-medium">
+                    Fire Combat &amp; Rescue
                   </span>
-                </div>
-                <div className="text-3xl sm:text-4xl font-black text-blue-950 tracking-tight">
-                  {maleCount}
-                </div>
-                <div className="text-[11px] text-blue-700 font-semibold mt-1">
-                  Active Male Firefighters & Officers
                 </div>
               </div>
-              <div className="pt-3 mt-2 border-t border-blue-200/80 flex items-center justify-between text-[10px] text-blue-800 font-semibold">
-                <span>Fire Combat & Rescue</span>
-                <span className="font-bold">{maleCount} Officers</span>
-              </div>
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-600 text-white shrink-0 tabular-nums">
+                {malePercent}%
+              </span>
             </div>
 
             {/* Female Demographics */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-rose-50/70 border border-rose-200 shadow-sm flex flex-col justify-between min-h-[140px]">
+            <div className="px-4 py-3 rounded-lg bg-rose-50/70 border border-rose-200 shadow-xs flex items-center justify-between gap-3">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold text-rose-800 uppercase tracking-widest">
-                    Female Force
+                <span className="text-[10px] font-semibold text-rose-800 uppercase tracking-wider block">
+                  Female Force
+                </span>
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="text-2xl font-bold text-rose-950 tabular-nums">
+                    {femaleCount}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white">
-                    {femalePercent}%
+                  <span className="text-[11px] text-rose-700 font-medium">
+                    EMS &amp; FSES
                   </span>
-                </div>
-                <div className="text-3xl sm:text-4xl font-black text-rose-950 tracking-tight">
-                  {femaleCount}
-                </div>
-                <div className="text-[11px] text-rose-700 font-semibold mt-1">
-                  Active Female Firefighters & Officers
                 </div>
               </div>
-              <div className="pt-3 mt-2 border-t border-rose-200/80 flex items-center justify-between text-[10px] text-rose-800 font-semibold">
-                <span>EMS & Fire Safety (FSES)</span>
-                <span className="font-bold">{femaleCount} Officers</span>
-              </div>
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white shrink-0 tabular-nums">
+                {femalePercent}%
+              </span>
             </div>
           </div>
 
-          {/* Demographic Progress Bar */}
-          <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+          {/* Compact Demographic Progress Bar */}
+          <div className="px-3.5 py-2.5 rounded-lg bg-zinc-50 border border-zinc-200 space-y-1.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-              <span className="font-bold text-zinc-900">
-                Weekly Workforce Demographics Breakdown
+              <span className="font-semibold text-zinc-900">
+                Workforce Demographics Breakdown
               </span>
               <span className="text-[11px] text-zinc-500 font-semibold">
                 {maleCount} Male ({malePercent}%) • {femaleCount} Female ({femalePercent}%)
@@ -421,7 +407,7 @@ export default function WeeklyDutyDetail({
                                 disabled={!isOwner}
                                 className={`w-full py-1.5 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1 ${
                                   shiftVal === "on_duty"
-                                    ? "bg-emerald-100/80 text-emerald-800 hover:bg-emerald-200"
+                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200"
                                     : "bg-zinc-100 text-zinc-400 hover:bg-zinc-200"
                                 } ${isOwner ? "cursor-pointer" : "cursor-default"}`}
                                 title={

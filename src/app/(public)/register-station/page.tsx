@@ -10,7 +10,7 @@ export default function RegisterStationPage() {
       {/* Background Image with Subtle Dark Scrim */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/Surigao City Fire Station Frontage.png"
+          src="/images/Surigao City Central Fire Station.jpg"
           alt="Surigao City Fire Station"
           fill
           className="object-cover"

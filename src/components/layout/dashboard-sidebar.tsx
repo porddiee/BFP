@@ -27,6 +27,7 @@ interface Props {
     last_name: string;
     role: string;
   } | null;
+  avatarUrl?: string | null;
   isAdmin: boolean;
   pendingCount?: number;
   userStationId?: string | null;
@@ -36,6 +37,7 @@ interface Props {
 
 export default function DashboardSidebar({
   profile,
+  avatarUrl = null,
   isAdmin,
   pendingCount = 0,
   userStationId = null,
@@ -196,11 +198,9 @@ export default function DashboardSidebar({
           transitionDuration: "300ms",
           transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
         }}
-        className={`fixed top-0 left-0 bottom-0 z-50 bg-white border-r border-zinc-200 flex flex-col justify-between transition-[width,transform,box-shadow] will-change-[width] motion-reduce:transition-none print:hidden ${
-          isPinned ? "lg:w-[260px]" : isExpanded ? "lg:w-[260px] shadow-lg" : "lg:w-[76px]"
-        } ${
-          mobileOpen ? "translate-x-0 w-[280px] shadow-xl" : "-translate-x-full lg:translate-x-0"
-        }`}
+        className={`fixed top-0 left-0 bottom-0 z-50 bg-white border-r border-zinc-200 flex flex-col justify-between transition-[width,transform,box-shadow] will-change-[width] motion-reduce:transition-none print:hidden ${isPinned ? "lg:w-[260px]" : isExpanded ? "lg:w-[260px] shadow-lg" : "lg:w-[76px]"
+          } ${mobileOpen ? "translate-x-0 w-[280px] shadow-xl" : "-translate-x-full lg:translate-x-0"
+          }`}
       >
         {/* Top: Logo & Brand */}
         <div className="flex-1 flex flex-col min-h-0">
@@ -216,9 +216,8 @@ export default function DashboardSidebar({
               </div>
 
               <div
-                className={`transition-opacity duration-200 motion-reduce:transition-none whitespace-nowrap overflow-hidden ${
-                  isExpanded ? "opacity-100" : "opacity-0 w-0 pointer-events-none"
-                }`}
+                className={`transition-opacity duration-200 motion-reduce:transition-none whitespace-nowrap overflow-hidden ${isExpanded ? "opacity-100" : "opacity-0 w-0 pointer-events-none"
+                  }`}
               >
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-sm tracking-tight text-zinc-900">BFP SDN PHQ</span>
@@ -263,11 +262,10 @@ export default function DashboardSidebar({
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     title={!isExpanded ? item.name : undefined}
-                    className={`relative flex items-center gap-3.5 px-[15px] py-2.5 rounded-lg text-xs font-medium transition-colors motion-reduce:transition-none group touch-manipulation min-h-[44px] ${
-                      item.active
-                        ? "bg-red-50/90 text-red-700 font-semibold"
-                        : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80"
-                    }`}
+                    className={`relative flex items-center gap-3.5 px-[15px] py-2.5 rounded-lg text-xs font-medium transition-colors motion-reduce:transition-none group touch-manipulation min-h-[44px] ${item.active
+                      ? "bg-red-50/90 text-red-700 font-semibold"
+                      : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80"
+                      }`}
                   >
                     {/* Active Bar Indicator */}
                     {item.active && (
@@ -275,9 +273,8 @@ export default function DashboardSidebar({
                     )}
 
                     <div
-                      className={`w-5 h-5 flex items-center justify-center shrink-0 ${
-                        item.active ? "text-red-700" : "text-zinc-500 group-hover:text-zinc-900"
-                      }`}
+                      className={`w-5 h-5 flex items-center justify-center shrink-0 ${item.active ? "text-red-700" : "text-zinc-500 group-hover:text-zinc-900"
+                        }`}
                     >
                       <Icon className="w-[18px] h-[18px]" />
                     </div>
@@ -294,9 +291,8 @@ export default function DashboardSidebar({
 
                     {/* Text Label & Subtext (Always mounted for smooth opacity + width transition) */}
                     <div
-                      className={`flex-1 min-w-0 overflow-hidden transition-opacity duration-200 motion-reduce:transition-none ${
-                        isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
-                      }`}
+                      className={`flex-1 min-w-0 overflow-hidden transition-opacity duration-200 motion-reduce:transition-none ${isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
+                        }`}
                     >
                       <div className="flex items-center justify-between gap-2 whitespace-nowrap">
                         <span className="text-[13px] font-semibold leading-snug">{item.name}</span>
@@ -343,12 +339,28 @@ export default function DashboardSidebar({
         {/* Bottom: User Profile & Logout */}
         <div className="p-3 border-t border-zinc-200/80 bg-zinc-50/60 shrink-0 space-y-1.5">
           {profile && (
-            <div
-              title={!isExpanded ? `${profile.first_name} ${profile.last_name}` : undefined}
-              className="relative group flex items-center gap-3 px-[7px] py-1.5 rounded-lg"
+            <Link
+              href="/profile"
+              onClick={() => setMobileOpen(false)}
+              title={!isExpanded ? `${profile.first_name} ${profile.last_name} • Profile Settings` : undefined}
+              className={`relative group flex items-center gap-3 px-[7px] py-1.5 rounded-lg border transition-colors cursor-pointer ${pathname === "/profile"
+                ? "bg-red-50 border-red-200"
+                : "border-transparent hover:bg-red-50/70 hover:border-red-200/70"
+                }`}
             >
-              <div className="w-9 h-9 rounded-full bg-red-50 border border-red-200 flex items-center justify-center text-xs font-bold text-red-700 shrink-0">
-                {profile.first_name[0]}{profile.last_name[0]}
+              <div className="w-9 h-9 rounded-full bg-red-50 border border-red-200 flex items-center justify-center text-xs font-bold text-red-700 shrink-0 group-hover:bg-red-700 group-hover:text-white transition-colors overflow-hidden">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={`${profile.first_name} ${profile.last_name}`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <>
+                    {profile.first_name[0]}
+                    {profile.last_name[0]}
+                  </>
+                )}
               </div>
 
               {!isExpanded && (
@@ -356,23 +368,22 @@ export default function DashboardSidebar({
                   role="tooltip"
                   className="hidden lg:block pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 motion-reduce:transition-none absolute left-full ml-3 px-2.5 py-1.5 rounded-md bg-zinc-900 text-white text-xs font-medium whitespace-nowrap shadow-md z-50"
                 >
-                  {profile.first_name} {profile.last_name}
+                  {profile.first_name} {profile.last_name} • Edit Profile
                 </span>
               )}
 
               <div
-                className={`flex-1 min-w-0 overflow-hidden transition-opacity duration-200 motion-reduce:transition-none whitespace-nowrap ${
-                  isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
+                className={`flex-1 min-w-0 overflow-hidden transition-opacity duration-200 motion-reduce:transition-none whitespace-nowrap ${isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
+                  }`}
               >
-                <span className="text-xs font-semibold text-zinc-900 block leading-tight">
+                <span className="text-xs font-semibold text-zinc-900 group-hover:text-red-700 block leading-tight truncate transition-colors">
                   {profile.first_name} {profile.last_name}
                 </span>
                 <span className="text-[10px] font-semibold text-red-700 uppercase tracking-wider block mt-0.5">
-                  {isAdmin ? "Provincial Admin" : "Station Officer"}
+                  {isAdmin ? "Provincial Admin" : "Station Officer"} • Edit
                 </span>
               </div>
-            </div>
+            </Link>
           )}
 
           {/* Sign Out Button */}
@@ -392,9 +403,8 @@ export default function DashboardSidebar({
                 </span>
               )}
               <span
-                className={`whitespace-nowrap overflow-hidden transition-opacity duration-200 motion-reduce:transition-none ${
-                  isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
+                className={`whitespace-nowrap overflow-hidden transition-opacity duration-200 motion-reduce:transition-none ${isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
+                  }`}
               >
                 Sign Out
               </span>

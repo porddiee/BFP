@@ -10,6 +10,7 @@ interface DashboardShellProps {
     last_name: string;
     role: string;
   } | null;
+  avatarUrl?: string | null;
   isAdmin: boolean;
   pendingCount?: number;
   userStationId?: string | null;
@@ -19,6 +20,7 @@ interface DashboardShellProps {
 
 export default function DashboardShell({
   profile,
+  avatarUrl = null,
   isAdmin,
   pendingCount = 0,
   userStationId = null,
@@ -32,6 +34,7 @@ export default function DashboardShell({
       {/* Automatic Expand Sidebar for Desktop & Mobile Header/Drawer */}
       <DashboardSidebar
         profile={profile}
+        avatarUrl={avatarUrl}
         isAdmin={isAdmin}
         pendingCount={pendingCount}
         userStationId={userStationId}

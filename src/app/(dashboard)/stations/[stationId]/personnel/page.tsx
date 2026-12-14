@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import PersonnelRosterView from "@/components/stations/personnel-roster-view";
 import AddPersonnelModal from "@/components/stations/add-personnel-modal";
 import { RotatingSeal } from "@/components/layout/rotating-seal";
+import { BackButton } from "@/components/ui/back-button";
 
 const FEMALE_NAMES = new Set([
   "maria", "cristina", "arlene", "leizel", "maricar", "mary", "jane", "sarah", "grace", "ana",
@@ -122,13 +123,7 @@ export default async function StationPersonnelPage({
     <div className="space-y-6">
       {/* Breadcrumb Navigation */}
       <div>
-        <Link
-          href="/stations"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-white border border-zinc-300 hover:border-red-600 hover:bg-red-50/40 text-zinc-800 hover:text-red-700 text-xs font-semibold shadow-xs transition-colors mb-3 touch-manipulation min-h-[36px]"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
-        </Link>
+        <BackButton href="/stations" className="mb-3" />
       </div>
 
       {/* Station Roster Header */}

@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import AddEquipmentModal from "@/components/stations/add-equipment-modal";
 import EquipmentRosterView from "@/components/stations/equipment-roster-view";
 import { RotatingSeal } from "@/components/layout/rotating-seal";
+import { BackButton } from "@/components/ui/back-button";
 
 export default async function StationEquipmentPage({
   params,
@@ -52,7 +53,7 @@ export default async function StationEquipmentPage({
 
   // Filter actual items from the database
   const apparatusList = dbEquipment.filter((eq) =>
-    ["Fire Truck", "Water Tanker", "Rescue Vehicle", "Ambulance", "Fire Apparatus"].some(t => 
+    ["Fire Truck", "Water Tanker", "Rescue Vehicle", "Ambulance", "Fire Apparatus"].some(t =>
       eq.type?.toLowerCase().includes(t.toLowerCase()) || eq.name?.toLowerCase().includes("truck") || eq.name?.toLowerCase().includes("engine")
     ) || !eq.type?.toLowerCase().includes("ppe")
   );
@@ -68,13 +69,7 @@ export default async function StationEquipmentPage({
     <div className="space-y-6">
       {/* Breadcrumb Navigation */}
       <div>
-        <Link
-          href="/stations"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-white border border-zinc-300 hover:border-red-600 hover:bg-red-50/40 text-zinc-800 hover:text-red-700 text-xs font-semibold shadow-xs transition-colors mb-3 touch-manipulation min-h-[36px]"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
-        </Link>
+        <BackButton href="/stations" className="mb-3" />
       </div>
 
       {/* Station Equipment Header */}

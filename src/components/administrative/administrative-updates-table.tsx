@@ -98,104 +98,89 @@ export default function AdministrativeUpdatesTable({
   }, [filteredRecords]);
 
   return (
-    <div className="space-y-6">
-      {/* 4 Summary Metric Cards (Hidden on print) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print:hidden">
+    <div className="space-y-4">
+      {/* 4 Compact Summary Metric Cards (Hidden on print) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
         {/* Card 1: Stations Reported */}
-        <div className="p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between">
-          <div className="space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+        <div className="px-3.5 py-2.5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
               Stations Reported
             </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-zinc-900 tabular-nums">
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-lg font-bold text-zinc-900 tabular-nums">
                 {filteredRecords.length}
               </span>
-              <span className="text-xs font-medium text-emerald-700">
-                100% Active
+              <span className="text-[11px] font-medium text-emerald-700">
+                Active
               </span>
             </div>
-            <span className="text-[11px] text-zinc-500 block">
-              Surigao del Norte Commands
-            </span>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 shrink-0">
-            <Building2 className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-md bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 shrink-0">
+            <Building2 className="w-4 h-4" />
           </div>
         </div>
 
         {/* Card 2: Personnel Force */}
-        <div className="p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between">
-          <div className="space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+        <div className="px-3.5 py-2.5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
               Total Personnel
             </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-zinc-900 tabular-nums">
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-lg font-bold text-zinc-900 tabular-nums">
                 {totals.personnelTotal}
               </span>
-              <span className="text-xs font-medium text-zinc-500">
-                Staff Force
+              <span className="text-[11px] text-zinc-500 tabular-nums">
+                <span className="text-blue-700 font-semibold">{totals.personnelMale}M</span> /{" "}
+                <span className="text-rose-700 font-semibold">{totals.personnelFemale}F</span>
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums">
-              <span className="text-blue-700 font-semibold">{totals.personnelMale} Male</span>
-              <span className="text-zinc-300">•</span>
-              <span className="text-rose-700 font-semibold">{totals.personnelFemale} Female</span>
-            </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200/80 flex items-center justify-center text-blue-700 shrink-0">
-            <Users className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-md bg-blue-50 border border-blue-200/80 flex items-center justify-center text-blue-700 shrink-0">
+            <Users className="w-4 h-4" />
           </div>
         </div>
 
         {/* Card 3: Firetruck Fleet */}
-        <div className="p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between">
-          <div className="space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+        <div className="px-3.5 py-2.5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
               Fire Engines &amp; Tankers
             </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-zinc-900 tabular-nums">
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-lg font-bold text-zinc-900 tabular-nums">
                 {totals.firetruckTotal}
               </span>
-              <span className="text-xs font-medium text-zinc-500">
-                Units Total
+              <span className="text-[11px] text-zinc-500 tabular-nums">
+                <span className="text-red-700 font-semibold">{totals.firetruckBfp} BFP</span> /{" "}
+                <span className="text-amber-700 font-semibold">{totals.firetruckLgu} LGU</span>
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums">
-              <span className="text-red-700 font-semibold">{totals.firetruckBfp} BFP</span>
-              <span className="text-zinc-300">•</span>
-              <span className="text-amber-700 font-semibold">{totals.firetruckLgu} LGU</span>
-            </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 shrink-0">
-            <Truck className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-md bg-red-50 border border-red-200/80 flex items-center justify-center text-red-700 shrink-0">
+            <Truck className="w-4 h-4" />
           </div>
         </div>
 
         {/* Card 4: Ambulance Fleet */}
-        <div className="p-4 sm:p-5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between">
-          <div className="space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+        <div className="px-3.5 py-2.5 rounded-lg bg-white border border-zinc-200 shadow-xs flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
               EMS Ambulances
             </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-zinc-900 tabular-nums">
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-lg font-bold text-zinc-900 tabular-nums">
                 {totals.ambulanceTotal}
               </span>
-              <span className="text-xs font-medium text-zinc-500">
-                Units Total
+              <span className="text-[11px] text-zinc-500 tabular-nums">
+                <span className="text-red-700 font-semibold">{totals.ambulanceBfp} BFP</span> /{" "}
+                <span className="text-emerald-700 font-semibold">{totals.ambulanceLgu} LGU</span>
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums">
-              <span className="text-red-700 font-semibold">{totals.ambulanceBfp} BFP</span>
-              <span className="text-zinc-300">•</span>
-              <span className="text-emerald-700 font-semibold">{totals.ambulanceLgu} LGU</span>
-            </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700 shrink-0">
-            <Ambulance className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-md bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700 shrink-0">
+            <Ambulance className="w-4 h-4" />
           </div>
         </div>
       </div>
@@ -253,7 +238,7 @@ export default function AdministrativeUpdatesTable({
       </div>
 
       {/* Filter, Search, and Action Controls (Hidden on print) */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-lg bg-white border border-zinc-200 shadow-xs print:hidden">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg bg-white border border-zinc-200 shadow-xs print:hidden">
         {isAdmin ? (
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
@@ -335,16 +320,16 @@ export default function AdministrativeUpdatesTable({
             {/* Multi-Row Hierarchical Table Header */}
             <thead>
               {/* Header Tier 1 */}
-              <tr className="bg-zinc-900 text-white text-[11px] font-bold uppercase tracking-wider border-b border-zinc-800 print:bg-zinc-200 print:text-black print:border-b-2 print:border-black">
+              <tr className="bg-zinc-900 text-white text-[10px] font-semibold uppercase tracking-wider border-b border-zinc-800 print:bg-zinc-200 print:text-black print:border-b-2 print:border-black">
                 <th
                   rowSpan={2}
-                  className="px-4 sm:px-5 py-3.5 text-left border-r border-zinc-800 w-[240px] print:border-r print:border-black print:py-2 print:px-2.5 print:text-[10px]"
+                  className="px-3.5 py-2.5 text-left border-r border-zinc-800 w-[210px] print:border-r print:border-black print:py-2 print:px-2.5 print:text-[10px]"
                 >
                   Stations
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 sm:px-5 py-3.5 text-left border-r border-zinc-800 w-[230px] print:border-r print:border-black print:py-2 print:px-2.5 print:text-[10px]"
+                  className="px-3.5 py-2.5 text-left border-r border-zinc-800 w-[200px] print:border-r print:border-black print:py-2 print:px-2.5 print:text-[10px]"
                 >
                   Name of Marshals / Commanders
                 </th>
@@ -430,93 +415,81 @@ export default function AdministrativeUpdatesTable({
                     }`}
                   >
                     {/* Column 1: Stations */}
-                    <td className="px-4 sm:px-5 py-4 border-r border-zinc-200 print:border-r print:border-black print:py-2 print:px-2.5">
-                      <div className="flex flex-col space-y-1">
-                        <span className="font-black text-xs text-black leading-tight">
+                    <td className="px-3.5 py-2.5 border-r border-zinc-200 print:border-r print:border-black print:py-2 print:px-2.5">
+                      <div className="flex flex-col space-y-0.5">
+                        <span className="font-semibold text-xs text-black leading-snug">
                           {rec.stationName}
                         </span>
-                        <span className="text-[10px] font-semibold text-zinc-500 print:text-zinc-700">
+                        <span className="text-[10px] font-medium text-zinc-500 print:text-zinc-700">
                           {rec.district}
                         </span>
-                        <div className="flex items-center gap-1.5 pt-0.5 print:hidden">
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            Active Unit
+                      </div>
+                    </td>
+
+                    {/* Column 2: Name of Marshals/Commanders */}
+                    <td className="px-3.5 py-2.5 border-r border-zinc-200 print:border-r print:border-black print:py-2 print:px-2.5">
+                      <div className="space-y-0.5">
+                        <span className="font-semibold text-xs text-black block leading-snug">
+                          {rec.marshalName}
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200 print:border-black print:bg-transparent">
+                            {rec.marshalRank}
+                          </span>
+                          <span className="text-[10px] text-zinc-500 print:text-zinc-700 leading-tight">
+                            {rec.marshalPosition}
                           </span>
                         </div>
                       </div>
                     </td>
 
-                    {/* Column 2: Name of Marshals/Commanders */}
-                    <td className="px-4 sm:px-5 py-4 border-r border-zinc-200 print:border-r print:border-black print:py-2 print:px-2.5">
-                      <div className="space-y-1">
-                        <span className="font-bold text-xs text-black block leading-tight">
-                          {rec.marshalName}
-                        </span>
-                        <span className="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold bg-zinc-100 text-zinc-700 border border-zinc-200 print:border-black print:bg-transparent">
-                          {rec.marshalRank}
-                        </span>
-                        <span className="text-[10px] text-zinc-500 print:text-zinc-700 block leading-tight">
-                          {rec.marshalPosition}
-                        </span>
-                      </div>
-                    </td>
-
                     {/* Column 3: Personnel - Male */}
-                    <td className="px-3 py-4 text-center border-r border-zinc-200 bg-blue-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
-                      <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg font-black text-xs bg-blue-100 text-blue-800 border border-blue-200 shadow-sm print:border-none print:bg-transparent print:text-black">
+                    <td className="px-2.5 py-2.5 text-center border-r border-zinc-200 bg-blue-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
+                      <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded font-semibold text-xs bg-blue-100 text-blue-800 border border-blue-200 tabular-nums print:border-none print:bg-transparent print:text-black">
                         {rec.personnelMale}
                       </span>
                     </td>
 
                     {/* Column 4: Personnel - Female */}
-                    <td className="px-3 py-4 text-center border-r border-zinc-200 bg-rose-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
-                      <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg font-black text-xs bg-rose-100 text-rose-800 border border-rose-200 shadow-sm print:border-none print:bg-transparent print:text-black">
+                    <td className="px-2.5 py-2.5 text-center border-r border-zinc-200 bg-rose-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
+                      <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded font-semibold text-xs bg-rose-100 text-rose-800 border border-rose-200 tabular-nums print:border-none print:bg-transparent print:text-black">
                         {rec.personnelFemale}
                       </span>
                     </td>
 
                     {/* Column 5: Firetruck - BFP Owned */}
-                    <td className="px-3 py-4 text-center border-r border-zinc-200 bg-red-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
-                      <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg font-black text-xs bg-red-100 text-red-800 border border-red-200 shadow-sm print:border-none print:bg-transparent print:text-black">
+                    <td className="px-2.5 py-2.5 text-center border-r border-zinc-200 bg-red-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
+                      <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded font-semibold text-xs bg-red-100 text-red-800 border border-red-200 tabular-nums print:border-none print:bg-transparent print:text-black">
                         {rec.firetruckBfp}
                       </span>
                     </td>
 
                     {/* Column 6: Firetruck - LGU Owned */}
-                    <td className="px-3 py-4 text-center border-r border-zinc-200 bg-amber-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
-                      <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg font-black text-xs bg-amber-100 text-amber-900 border border-amber-200 shadow-sm print:border-none print:bg-transparent print:text-black">
+                    <td className="px-2.5 py-2.5 text-center border-r border-zinc-200 bg-amber-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
+                      <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded font-semibold text-xs bg-amber-100 text-amber-900 border border-amber-200 tabular-nums print:border-none print:bg-transparent print:text-black">
                         {rec.firetruckLgu}
                       </span>
                     </td>
 
                     {/* Column 7: Ambulance - BFP Owned */}
-                    <td className="px-3 py-4 text-center border-r border-zinc-200 bg-red-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
-                      <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg font-black text-xs bg-red-100 text-red-800 border border-red-200 shadow-sm print:border-none print:bg-transparent print:text-black">
+                    <td className="px-2.5 py-2.5 text-center border-r border-zinc-200 bg-red-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
+                      <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded font-semibold text-xs bg-red-100 text-red-800 border border-red-200 tabular-nums print:border-none print:bg-transparent print:text-black">
                         {rec.ambulanceBfp}
                       </span>
                     </td>
 
                     {/* Column 8: Ambulance - LGU Owned */}
-                    <td className="px-3 py-4 text-center border-r border-zinc-200 bg-emerald-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
-                      <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg font-black text-xs bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-sm print:border-none print:bg-transparent print:text-black">
+                    <td className="px-2.5 py-2.5 text-center border-r border-zinc-200 bg-emerald-50/20 print:border-r print:border-black print:bg-transparent print:py-2">
+                      <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded font-semibold text-xs bg-emerald-100 text-emerald-800 border border-emerald-200 tabular-nums print:border-none print:bg-transparent print:text-black">
                         {rec.ambulanceLgu}
                       </span>
                     </td>
 
                     {/* Column 9: Remarks */}
-                    <td className="px-4 sm:px-5 py-4 print:py-2 print:px-2.5">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 print:hidden">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span className="font-bold text-[11px] text-emerald-800">
-                            Operational Readiness
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-zinc-600 print:text-black leading-relaxed">
-                          {rec.remarks}
-                        </p>
-                      </div>
+                    <td className="px-3.5 py-2.5 print:py-2 print:px-2.5">
+                      <p className="text-[11px] text-zinc-600 print:text-black leading-snug">
+                        {rec.remarks}
+                      </p>
                     </td>
                   </tr>
                 ))
