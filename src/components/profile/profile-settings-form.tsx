@@ -747,7 +747,7 @@ export default function ProfileSettingsForm({
               <div>
                 <h2 className="text-xs sm:text-sm font-bold text-zinc-900">Header Rotating Logo</h2>
                 <p className="text-[11px] text-zinc-500">
-                  Applies to all dashboard page headers.
+                  Applies to all headers on your account.
                 </p>
               </div>
             </div>

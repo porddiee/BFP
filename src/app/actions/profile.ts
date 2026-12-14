@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_SEAL_URL } from "@/services/branding";
 
-const SEAL_CONFIG_PATH = "branding/seal-config.json";
+const SEAL_MAX_BYTES = 5 * 1024 * 1024;
 
 function revalidateAllDashboardHeaders() {
   revalidatePath("/", "layout");
@@ -87,8 +87,13 @@ export async function updateMyProfileAction(formData: FormData) {
 
 export async function updateRotatingSealAction(formData: FormData) {
   try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     const profile = await getCurrentProfile();
-    if (!profile) {
+
+    if (!user || !profile) {
       return { error: "You must be signed in.", success: false };
     }
 
@@ -97,7 +102,7 @@ export async function updateRotatingSealAction(formData: FormData) {
       return { error: "Please select an image file to upload.", success: false };
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > SEAL_MAX_BYTES) {
       return { error: "Image must be smaller than 5MB.", success: false };
     }
 
@@ -110,7 +115,7 @@ export async function updateRotatingSealAction(formData: FormData) {
     }
 
     const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-    const filePath = `branding/rotating-seal-${Date.now()}.${ext}`;
+    const filePath = `branding/seals/${profile.id}-${Date.now()}.${ext}`;
 
     const { error: uploadErr } = await adminSupabase.storage
       .from("incident-files")
@@ -127,26 +132,15 @@ export async function updateRotatingSealAction(formData: FormData) {
       data: { publicUrl },
     } = adminSupabase.storage.from("incident-files").getPublicUrl(filePath);
 
-    const configBlob = new Blob(
-      [
-        JSON.stringify({
-          sealUrl: publicUrl,
-          updatedBy: profile.id,
-          updatedAt: new Date().toISOString(),
-        }),
-      ],
-      { type: "application/json" }
-    );
+    const { error: metaErr } = await adminSupabase.auth.admin.updateUserById(user.id, {
+      user_metadata: {
+        ...(user.user_metadata || {}),
+        seal_url: publicUrl,
+      },
+    });
 
-    const { error: cfgErr } = await adminSupabase.storage
-      .from("incident-files")
-      .upload(SEAL_CONFIG_PATH, configBlob, {
-        contentType: "application/json",
-        upsert: true,
-      });
-
-    if (cfgErr) {
-      return { error: `Failed to save seal configuration: ${cfgErr.message}`, success: false };
+    if (metaErr) {
+      return { error: `Failed to save rotating logo: ${metaErr.message}`, success: false };
     }
 
     revalidateAllDashboardHeaders();
@@ -162,13 +156,26 @@ export async function updateRotatingSealAction(formData: FormData) {
 
 export async function resetRotatingSealAction() {
   try {
-    const profile = await getCurrentProfile();
-    if (!profile) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
       return { error: "You must be signed in.", success: false };
     }
 
     const adminSupabase = createAdminClient();
-    await adminSupabase.storage.from("incident-files").remove([SEAL_CONFIG_PATH]);
+    const { error: metaErr } = await adminSupabase.auth.admin.updateUserById(user.id, {
+      user_metadata: {
+        ...(user.user_metadata || {}),
+        seal_url: null,
+      },
+    });
+
+    if (metaErr) {
+      return { error: `Failed to reset rotating logo: ${metaErr.message}`, success: false };
+    }
 
     revalidateAllDashboardHeaders();
     return { success: true, sealUrl: DEFAULT_SEAL_URL };
